@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Axel &amp; Drag" />
+  <title>Axel- &amp; Dragpass</title>
+  <!-- Subpath-säker inline SVG-ikon för GitHub Pages -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2305070a'/%3E%3Crect x='10' y='10' width='172' height='172' rx='36' fill='%230f141d' stroke='%2322c55e' stroke-width='6'/%3E%3Cg fill='%2322c55e'%3E%3Crect x='34' y='64' width='18' height='64' rx='6'/%3E%3Crect x='56' y='76' width='12' height='40' rx='4'/%3E%3Crect x='68' y='90' width='56' height='12' rx='4' fill='%2338bdf8'/%3E%3Crect x='124' y='76' width='12' height='40' rx='4'/%3E%3Crect x='140' y='64' width='18' height='64' rx='6'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      /* AMOLED-optimerad palett för OnePlus 12 LTPO-skärm */
+      --bg-amoled: #05070a;
+      --bg-card: #0f141d;
+      --bg-card-elevated: #141b27;
+      --bg-input: #1a2232;
+      --border-base: #1a2232;
+      --border-strong: #28344b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --emerald: #22c55e;
+      --emerald-strong: #16a34a;
+      --emerald-soft: rgba(34, 197, 94, 0.14);
+      --emerald-border: rgba(34, 197, 94, 0.38);
+
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.35);
+
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.35);
+
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.15);
+      --danger-border: rgba(244, 63, 94, 0.4);
+
+      --radius-card: 18px;
+      --radius-ctrl: 12px;
+      --radius-pill: 999px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-amoled);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Huvudbehållare med 16px marginal mot OnePlus 12:s välvda skärmkanter */
+    .app-container {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(156px + var(--safe-bottom));
+    }
+
+    /* Sticky Topbar med safe-area-inset-top */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(5, 7, 10, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-base);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .brand-meta {
+      margin-top: 2px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--sky);
+      font-weight: 700;
+    }
+
+    /* Skärm vaken-knapp (Screen Wake Lock API) */
+    .wakelock-chip {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .wakelock-chip.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .wakelock-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .wakelock-chip.active .wakelock-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* Framstegsrad */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-sets {
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .progress-pct {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-card-elevated);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--sky));
+      border-radius: var(--radius-pill);
+      transition: width 0.22s ease;
+    }
+
+    /* Toppflikar */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-base);
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-input);
+      color: #ffffff;
+    }
+
+    .tab-count {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-amoled);
+      color: var(--sky);
+      font-size: 0.73rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sidinnehåll med 16px curved-edge skyddsmarginal */
+    .view-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Övningskort */
+    .exercise-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-base);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      transition: border-color 0.18s ease;
+    }
+
+    .exercise-card.completed {
+      border-color: var(--emerald-border);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-heading-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .ex-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .exercise-card.completed .ex-num {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .ex-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-priority {
+      background: var(--emerald-soft);
+      color: #4ade80;
+      border-color: var(--emerald-border);
+    }
+
+    .badge-focus {
+      background: var(--sky-soft);
+      color: #7dd3fc;
+      border-color: var(--sky-border);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border-color: var(--amber-border);
+    }
+
+    .badge-prefill {
+      background: rgba(56, 189, 248, 0.08);
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.25);
+      font-weight: 600;
+    }
+
+    .card-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-base);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-specs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-specs strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .tips-toggle-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tips-panel {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-ctrl);
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-strong);
+      font-size: 0.83rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .prev-summary {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-amoled);
+      border: 1px solid var(--border-base);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prev-summary strong {
+      color: var(--text-muted);
+    }
+
+    /* Set-tabell med 48px+ tryckytor och 16px textstorlek */
+    .sets-table {
+      margin-top: 12px;
+    }
+
+    .sets-head {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 52px;
+      gap: 8px;
+      padding-bottom: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .sets-head span:first-child,
+    .sets-head span:last-child {
+      text-align: center;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 52px;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0;
+      border-top: 1px solid var(--border-base);
+    }
+
+    .set-index {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-box {
+      position: relative;
+    }
+
+    /* 16px font-size förhindrar oönskad inzoomning och ger tydlig läsbarhet */
+    .set-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 34px 0 12px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .set-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .set-input:focus {
+      border-color: var(--sky);
+    }
+
+    .set-input.is-done {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #dcfce7;
+    }
+
+    .set-input.is-progressed {
+      border-color: var(--emerald);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+
+    .field-suffix {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .field-suffix.progressed {
+      color: var(--emerald);
+      font-size: 0.95rem;
+      font-weight: 900;
+    }
+
+    /* Minst 48x48px bockruta */
+    .done-btn {
+      width: 52px;
+      height: 48px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .done-btn:active {
+      transform: scale(0.94);
+    }
+
+    .done-btn.checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #05070a;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.32);
+    }
+
+    /* Snabbkontroller + Set / - Set (48px höjd) */
+    .set-controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .set-ctrl-btn {
+      min-height: 48px;
+      border-radius: var(--radius-ctrl);
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-amoled);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .set-ctrl-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .set-ctrl-btn:not(:disabled):active {
+      background: var(--bg-input);
+      color: #ffffff;
+    }
+
+    /* Valfria övningar */
+    .optional-wrapper {
+      margin-top: 6px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .optional-header h2 {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sky);
+    }
+
+    .optional-header p {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .optional-inactive-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-base);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .opt-toggle-btn {
+      min-height: 48px;
+      padding: 0 15px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .opt-toggle-btn.include {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #4ade80;
+    }
+
+    /* Bottenknappar för passet */
+    .workout-footer-actions {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-finish {
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: 15px;
+      background: var(--emerald);
+      color: #05070a;
+      font-size: 1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.25);
+    }
+
+    .btn-finish:active {
+      background: var(--emerald-strong);
+      color: #ffffff;
+    }
+
+    .btn-reset {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* Historik & JSON Backup */
+    .backup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-base);
+      border-radius: var(--radius-card);
+      padding: 15px 16px;
+    }
+
+    .backup-title {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .backup-desc {
+      margin: 0 0 12px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .backup-btn {
+      min-height: 48px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .backup-btn.export {
+      border-color: var(--sky-border);
+      background: var(--sky-soft);
+      color: #bae6fd;
+    }
+
+    .empty-state {
+      background: var(--bg-card);
+      border: 1px solid var(--border-base);
+      border-radius: var(--radius-card);
+      padding: 34px 20px;
+      text-align: center;
+    }
+
+    .empty-state h3 {
+      margin: 10px 0 6px;
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-base);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+    }
+
+    .history-head-btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-date {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-clock {
+      margin-left: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--sky);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-sub {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-sub strong {
+      color: var(--emerald);
+    }
+
+    .history-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-base);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hist-ex-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+    }
+
+    .hist-set-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hist-pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--bg-amoled);
+      border: 1px solid var(--border-strong);
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hist-delete-btn {
+      align-self: flex-end;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-soft);
+      color: #fda4af;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* Sticky Vilotimer längst ner med safe-area-inset-bottom */
+    .rest-bar-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      padding: 8px 16px calc(12px + var(--safe-bottom));
+      pointer-events: none;
+    }
+
+    .rest-bar {
+      max-width: 528px;
+      margin: 0 auto;
+      background: rgba(15, 20, 29, 0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      pointer-events: auto;
+    }
+
+    .rest-progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-input);
+    }
+
+    .rest-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--sky));
+      transition: width 0.2s linear;
+    }
+
+    .rest-content {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rest-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rest-label-group {
+      min-width: 0;
+    }
+
+    .rest-status {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rest-countdown {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .rest-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .rest-btn {
+      min-height: 48px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .rest-btn.primary {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #05070a;
+    }
+
+    .rest-btn.skip {
+      color: #fda4af;
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    /* Toast-notis */
+    .toast-banner {
+      position: fixed;
+      top: calc(76px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 65;
+      background: #141b27;
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    /* Inline Bekräftelsemodal (ersätter window.confirm/alert) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 370px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-box h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .modal-box p {
+      margin: 8px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .modal-btns {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 48px;
+      border-radius: var(--radius-ctrl);
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .modal-btn.cancel {
+      background: var(--bg-input);
+      color: #e2e8f0;
+    }
+
+    .modal-btn.danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Toppheader -->
+    <header class="app-header">
+      <div class="header-row">
+        <div>
+          <h1 class="brand-title">Axel- &amp; Dragpass</h1>
+          <div class="brand-meta">
+            <span>Deltoideus &amp; Rygg</span>
+            <span>•</span>
+            <span class="session-pill" title="Aktiv passtid">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span id="elapsed-timer">00:00</span>
+            </span>
+          </div>
+        </div>
+
+        <button id="wakelock-btn" type="button" class="wakelock-chip" aria-pressed="false">
+          <span class="wakelock-dot"></span>
+          <span>Skärm vaken</span>
+        </button>
+      </div>
+
+      <div class="progress-row">
+        <span id="progress-sets-text" class="progress-sets">0 / 23 set klara</span>
+        <span id="progress-pct-text" class="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progress-bar-fill" class="progress-bar-fill"></div>
+      </div>
+
+      <nav class="tabs-bar" aria-label="Vyer">
+        <button id="tab-btn-workout" type="button" class="tab-btn active">Passet</button>
+        <button id="tab-btn-history" type="button" class="tab-btn">
+          <span>Historik</span>
+          <span id="history-count-pill" class="tab-count hidden">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Flik 1: Passet -->
+    <main id="panel-workout" class="view-panel">
+      <div id="core-exercises-container" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+      <section class="optional-wrapper" aria-label="Valfria övningar vid extra tid">
+        <div class="optional-header">
+          <h2>Valfria övningar vid extra tid</h2>
+          <p>Inaktiva som standard – tryck för att ta med i dagens pass</p>
+        </div>
+        <div id="optional-exercises-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </section>
+
+      <section class="workout-footer-actions">
+        <button id="btn-finish-workout" type="button" class="btn-finish">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Slutför &amp; spara pass</span>
+        </button>
+
+        <button id="btn-reset-today" type="button" class="btn-reset">
+          Nollställ dagens rutor
+        </button>
+      </section>
+    </main>
+
+    <!-- Flik 2: Historik & JSON-backup -->
+    <main id="panel-history" class="view-panel hidden">
+      <section class="backup-card" aria-label="Säkerhetskopiering">
+        <h2 class="backup-title">Säkerhetskopia (JSON)</h2>
+        <p class="backup-desc">Spara ner din historik som en fil på din OnePlus 12 eller läs in en tidigare backup.</p>
+        <div class="backup-grid">
+          <button id="btn-export-json" type="button" class="backup-btn export">Exportera backup</button>
+          <button id="btn-import-json" type="button" class="backup-btn">Importera backup</button>
+        </div>
+        <input id="file-import-input" type="file" accept="application/json,.json" class="hidden" />
+      </section>
+
+      <div id="history-entries-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </main>
+
+    <!-- Sticky Vilotimer (Wall-Clock baserad) -->
+    <aside id="rest-timer-wrap" class="rest-bar-wrap hidden" aria-label="Vilotimer">
+      <div class="rest-bar">
+        <div class="rest-progress-track">
+          <div id="rest-progress-fill" class="rest-progress-fill"></div>
+        </div>
+        <div class="rest-content">
+          <div class="rest-top">
+            <div class="rest-label-group">
+              <div id="rest-ex-label" class="rest-status">Vila</div>
+              <div id="rest-clock-display" class="rest-countdown">01:15</div>
+            </div>
+          </div>
+          <div class="rest-actions">
+            <button id="rest-minus-btn" type="button" class="rest-btn">-15s</button>
+            <button id="rest-plus-btn" type="button" class="rest-btn">+15s</button>
+            <button id="rest-pause-btn" type="button" class="rest-btn primary">Pausa</button>
+            <button id="rest-skip-btn" type="button" class="rest-btn skip">Hoppa över</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Toast -->
+    <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Bekräftelsemodal -->
+    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+      <div class="modal-box">
+        <h3 id="modal-heading">Bekräfta</h3>
+        <p id="modal-body-text"></p>
+        <div class="modal-btns">
+          <button id="modal-cancel-btn" type="button" class="modal-btn cancel">Avbryt</button>
+          <button id="modal-confirm-btn" type="button" class="modal-btn danger">Bekräfta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * Dynamiskt Web App Manifest (data-URI, subpath-säkert för GitHub Pages)
+       */
+      function attachManifest() {
+        try {
+          const iconSvg = document.getElementById('app-favicon').getAttribute('href');
+          const manifestObj = {
+            name: 'Axel- & Dragpass',
+            short_name: 'Axel & Drag',
+            description: 'Träningslogg för deltoideus, rygg och grepp.',
+            start_url: './',
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#05070a',
+            theme_color: '#05070a',
+            icons: [
+              {
+                src: iconSvg,
+                sizes: '192x192 512x512',
+                type: 'image/svg+xml',
+                purpose: 'any maskable'
+              }
+            ]
+          };
+          const encoded = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = encoded;
+          document.head.appendChild(link);
+        } catch (e) {
+          // Fortsätt normalt om manifest ej kan skapas
+        }
+      }
+      attachManifest();
+
+      /**
+       * XSS-skydd för alla dynamiska strängar som renderas i HTML
+       */
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Svensk decimalhantering: stödjer både komma ("12,5") och punkt ("12.5")
+       */
+      function parseWeightNumber(raw) {
+        if (raw === null || raw === undefined) return NaN;
+        const cleaned = String(raw).trim().replace(',', '.');
+        if (cleaned === '' || cleaned === '-' || cleaned === '.') return NaN;
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      function parseRepsNumber(raw) {
+        if (raw === null || raw === undefined) return NaN;
+        const cleaned = String(raw).trim().replace(',', '.');
+        if (cleaned === '') return NaN;
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      function formatDisplayWeight(raw) {
+        if (raw === null || raw === undefined) return '';
+        const trimmed = String(raw).trim();
+        if (trimmed === '') return '';
+        const num = parseWeightNumber(trimmed);
+        if (Number.isNaN(num)) return trimmed;
+        return String(num).replace('.', ',');
+      }
+
+      /**
+       * 24-timmars datum- och tidsformatering (sv-SE, hour12: false)
+       */
+      function format24hDateAndTime(timestampMs) {
+        const d = new Date(timestampMs);
+        const dateStr = new Intl.DateTimeFormat('sv-SE', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(d);
+        const timeStr = new Intl.DateTimeFormat('sv-SE', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(d);
+        return { dateStr, timeStr };
+      }
+
+      function formatMMSS(totalSeconds) {
+        const sec = Math.max(0, Math.ceil(totalSeconds));
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        return String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+      }
+
+      function formatElapsedMMSS(totalSeconds) {
+        const sec = Math.max(0, Math.floor(totalSeconds));
+        const hrs = Math.floor(sec / 3600);
+        const mins = Math.floor((sec % 3600) / 60);
+        const rem = sec % 60;
+        if (hrs > 0) {
+          return String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+        }
+        return String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+      }
+
+      function formatRestHuman(seconds) {
+        if (seconds % 60 === 0) {
+          return (seconds / 60) + ' min';
+        }
+        if (seconds > 60) {
+          return Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s';
+        }
+        return seconds + ' s';
+      }
+
+      /**
+       * Förifylld träningsrutin i exakt ordning (1–7 kärnövningar, 8–9 valfria)
+       */
+      const ROUTINE = [
+        {
+          id: 'pullups',
+          order: 1,
+          name: 'Pullups',
+          focus: 'Rygg / Lats',
+          priority: false,
+          badgeStyle: 'badge-focus',
+          goal: '3 × max (el. 6–10)',
+          defaultSets: 3,
+          defaultReps: '8',
+          restSeconds: 120,
+          optional: false,
+          tips: 'Dra ner armbågarna mot höfterna och håll nere skulderbladen i starten. Använd kroppsvikt (0 kg) eller lägg till extra vikt vid behov.'
+        },
+        {
+          id: 'omvanda-flyes-maskin',
+          order: 2,
+          name: 'Omvända flyes i maskin',
+          focus: 'Bakre deltoideus (Prioritet)',
+          priority: true,
+          badgeStyle: 'badge-priority',
+          goal: '4 × 12–15',
+          defaultSets: 4,
+          defaultReps: '14',
+          restSeconds: 75,
+          optional: false,
+          tips: 'Skjut händerna långt utåt åt sidorna i en vid båge. Stanna precis innan skulderbladen kläms ihop så att trapezius kopplas bort.'
+        },
+        {
+          id: 'sidolyft-kabel',
+          order: 3,
+          name: 'Sidolyft i kabelmaskin (el. sittande hantlar)',
+          focus: 'Mellersta deltoideus',
+          priority: false,
+          badgeStyle: 'badge-focus',
+          goal: '3–4 × 12–15',
+          defaultSets: 4,
+          defaultReps: '14',
+          restSeconds: 75,
+          optional: false,
+          tips: 'Sänk axlarna bort från öronen, lyft utåt mot väggarna (ca 20–30° framåt) och stanna i axelhöjd.'
+        },
+        {
+          id: 'chest-supported-row',
+          order: 4,
+          name: 'Chest-supported row (maskin el. lutande bänk)',
+          focus: 'Övre rygg / Skulderblad',
+          priority: false,
+          badgeStyle: 'badge-focus',
+          goal: '3 × 10–12',
+          defaultSets: 3,
+          defaultReps: '11',
+          restSeconds: 105,
+          optional: false,
+          tips: 'Låt skulderbladen glida isär i bottenläget och kläm ihop dem kontrollerat i toppen. Sitt kvar på samma station inför Kelso shrugs.'
+        },
+        {
+          id: 'kelso-shrugs',
+          order: 5,
+          name: 'Kelso shrugs (samma station direkt efter)',
+          focus: 'Skulderblad (romboider / mellersta traps)',
+          priority: false,
+          badgeStyle: 'badge-focus',
+          goal: '3 × 12–15',
+          defaultSets: 3,
+          defaultReps: '14',
+          restSeconds: 75,
+          optional: false,
+          tips: 'Håll armarna raka och dra skulderbladen rakt bakåt och lätt nedåt – aldrig upp mot öronen. Pausa en sekund i toppläget.'
+        },
+        {
+          id: 'latsdrag-smalt',
+          order: 6,
+          name: 'Latsdrag (smalt/neutralt grepp)',
+          focus: 'Rygg / Lats',
+          priority: false,
+          badgeStyle: 'badge-focus',
+          goal: '3 × 10–12',
+          defaultSets: 3,
+          defaultReps: '11',
+          restSeconds: 105,
+          optional: false,
+          tips: 'Dra handtaget kontrollerat mot övre delen av bröstet och håll axlarna borta från öronen.'
+        },
+        {
+          id: 'bicepscurl-fingerrullning',
+          order: 7,
+          name: 'Bicepscurl med fingerrullning (stång)',
+          focus: 'Biceps & grepp',
+          priority: false,
+          badgeStyle: 'badge-amber',
+          goal: '3 × 10–12',
+          defaultSets: 3,
+          defaultReps: '11',
+          restSeconds: 75,
+          optional: false,
+          tips: 'Låt stången rulla kontrollerat ut mot fingertopparna i botten, slut handen först och curla sedan upp utan sving.'
+        },
+        {
+          id: 'broststodda-hantellyft',
+          order: 8,
+          name: 'Bröststödda hantellyft',
+          focus: 'Extra bakre deltoideus',
+          priority: false,
+          badgeStyle: 'badge-priority',
+          goal: '3 × 12–15',
+          defaultSets: 3,
+          defaultReps: '14',
+          restSeconds: 75,
+          optional: true,
+          tips: 'Ligg mot en 30–45° lutande bänk och lyft armarna ca 45–60° ut från kroppen med kontrollerat tempo.'
+        },
+        {
+          id: 'bankpress',
+          order: 9,
+          name: 'Bänkpress',
+          focus: 'Bröst / Styrka',
+          priority: false,
+          badgeStyle: 'badge-amber',
+          goal: '3–4 × 4–6',
+          defaultSets: 3,
+          defaultReps: '5',
+          restSeconds: 150,
+          optional: true,
+          tips: 'Kör gärna denna före bicepscurlen om du har tid, så att greppet är piggt. Pressa ner skulderbladen stabilt mot bänken.'
+        }
+      ];
+
+      const KEY_DRAFT = 'op12_axel_drag_draft_v1';
+      const KEY_HISTORY = 'op12_axel_drag_history_v1';
+
+      let historyList = loadHistory();
+      let draftState = loadDraft();
+      let expandedTips = {};
+      let expandedHistory = {};
+      let modalConfirmCallback = null;
+      let toastTimerId = null;
+
+      // Ljud & Haptik
+      let audioCtx = null;
+
+      function unlockAudio() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {
+          // Ljud ej tillgängligt
+        }
+      }
+
+      function triggerHaptic(pattern) {
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {
+          // Ignorera om enheten blockerar vibration
+        }
+      }
+
+      function playCompletionChime() {
+        try {
+          unlockAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const notes = [784, 1046.5];
+          notes.forEach(function (freq, i) {
+            const start = now + i * 0.16;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 0.24);
+          });
+        } catch (e) {
+          // Ignorera ljudfel
+        }
+      }
+
+      /**
+       * Screen Wake Lock API ("Skärm vaken") för OnePlus 12
+       */
+      let wakeLockSentinel = null;
+      let wakeLockDesired = false;
+
+      async function requestScreenWakeLock() {
+        if (!('wakeLock' in navigator)) {
+          showToast('Skärmlås-API stöds inte i denna webbläsare.');
+          wakeLockDesired = false;
+          updateWakeLockUI();
+          return;
+        }
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', function () {
+            updateWakeLockUI();
+          });
+          updateWakeLockUI();
+        } catch (err) {
+          showToast('Kunde inte hålla skärmen vaken just nu.');
+          updateWakeLockUI();
+        }
+      }
+
+      async function releaseScreenWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (e) {
+          wakeLockSentinel = null;
+        }
+        updateWakeLockUI();
+      }
+
+      function updateWakeLockUI() {
+        const btn = document.getElementById('wakelock-btn');
+        const isActive = !!(wakeLockDesired && wakeLockSentinel && !wakeLockSentinel.released);
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      }
+
+      document.getElementById('wakelock-btn').addEventListener('click', function () {
+        unlockAudio();
+        wakeLockDesired = !wakeLockDesired;
+        if (wakeLockDesired) {
+          requestScreenWakeLock();
+          showToast('Skärm vaken aktiverad.');
+        } else {
+          releaseScreenWakeLock();
+          showToast('Skärm vaken avstängd.');
+        }
+      });
+
+      /**
+       * LocalStorage-hantering med try/catch-skydd
+       */
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(KEY_HISTORY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(KEY_HISTORY, JSON.stringify(historyList));
+        } catch (e) {
+          showToast('Kunde inte spara historik i lagringen.');
+        }
+      }
+
+      function getLatestSavedSets(exerciseId) {
+        for (let i = 0; i < historyList.length; i++) {
+          const entry = historyList[i];
+          if (!entry || !Array.isArray(entry.exercises)) continue;
+          const match = entry.exercises.find(function (x) { return x.id === exerciseId; });
+          if (match && Array.isArray(match.sets) && match.sets.length > 0) {
+            return match.sets;
+          }
+        }
+        return null;
+      }
+
+      function buildFreshDraft(useHistoryPrefill) {
+        const exercisesMap = {};
+        ROUTINE.forEach(function (ex) {
+          const prevSets = useHistoryPrefill ? getLatestSavedSets(ex.id) : null;
+          const hasPrev = !!(prevSets && prevSets.length > 0);
+          const count = hasPrev ? Math.max(ex.defaultSets, prevSets.length) : ex.defaultSets;
+          const setsArr = [];
+
+          for (let i = 0; i < count; i++) {
+            if (hasPrev) {
+              const ref = prevSets[i] || prevSets[prevSets.length - 1];
+              setsArr.push({
+                weight: ref && ref.weight !== undefined ? formatDisplayWeight(ref.weight) : '',
+                reps: ref && ref.reps !== undefined ? String(ref.reps) : ex.defaultReps,
+                done: false
+              });
+            } else {
+              setsArr.push({
+                weight: ex.id === 'pullups' ? '0' : '',
+                reps: ex.defaultReps,
+                done: false
+              });
+            }
+          }
+
+          exercisesMap[ex.id] = {
+            included: !ex.optional,
+            prefilled: hasPrev,
+            sets: setsArr
+          };
+        });
+
+        return {
+          sessionStartedAt: null,
+          exercises: exercisesMap
+        };
+      }
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(KEY_DRAFT);
+          if (!raw) return buildFreshDraft(true);
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || !parsed.exercises) {
+            return buildFreshDraft(true);
+          }
+          const fallback = buildFreshDraft(true);
+          ROUTINE.forEach(function (ex) {
+            const item = parsed.exercises[ex.id];
+            if (!item || !Array.isArray(item.sets) || item.sets.length === 0) {
+              parsed.exercises[ex.id] = fallback.exercises[ex.id];
+            }
+          });
+          return parsed;
+        } catch (e) {
+          return buildFreshDraft(true);
+        }
+      }
+
+      function saveDraft() {
+        try {
+          localStorage.setItem(KEY_DRAFT, JSON.stringify(draftState));
+        } catch (e) {
+          // Ignorera lagringskvotsfel tyst
+        }
+      }
+
+      function ensureSessionTimerStarted() {
+        if (!draftState.sessionStartedAt) {
+          draftState.sessionStartedAt = Date.now();
+          saveDraft();
+        }
+      }
+
+      /**
+       * Aktiv passtid i headern (wall-clock baserad)
+       */
+      function updateElapsedSessionClock() {
+        const el = document.getElementById('elapsed-timer');
+        if (!draftState.sessionStartedAt) {
+          el.textContent = '00:00';
+          return;
+        }
+        const diffSec = Math.max(0, Math.floor((Date.now() - draftState.sessionStartedAt) / 1000));
+        el.textContent = formatElapsedMMSS(diffSec);
+      }
+      setInterval(updateElapsedSessionClock, 1000);
+
+      /**
+       * Bakgrundssäker Wall-Clock Vilotimer (överlever låst skärm på OxygenOS)
+       */
+      let restTimer = {
+        active: false,
+        paused: false,
+        totalSeconds: 0,
+        endAt: 0,
+        remainingMsWhenPaused: 0,
+        exerciseName: ''
+      };
+      let restTickId = null;
+
+      function startRestTimer(durationSeconds, exerciseName) {
+        unlockAudio();
+        if (restTickId) {
+          clearInterval(restTickId);
+          restTickId = null;
+        }
+
+        restTimer.active = true;
+        restTimer.paused = false;
+        restTimer.totalSeconds = durationSeconds;
+        restTimer.endAt = Date.now() + durationSeconds * 1000;
+        restTimer.remainingMsWhenPaused = durationSeconds * 1000;
+        restTimer.exerciseName = exerciseName;
+
+        document.getElementById('rest-timer-wrap').classList.remove('hidden');
+        syncRestTimerDisplay();
+
+        restTickId = setInterval(syncRestTimerDisplay, 250);
+      }
+
+      function getRestRemainingMs() {
+        if (!restTimer.active) return 0;
+        if (restTimer.paused) return Math.max(0, restTimer.remainingMsWhenPaused);
+        return Math.max(0, restTimer.endAt - Date.now());
+      }
+
+      function syncRestTimerDisplay() {
+        if (!restTimer.active) return;
+
+        const remMs = getRestRemainingMs();
+        const remSec = Math.ceil(remMs / 1000);
+
+        document.getElementById('rest-ex-label').textContent =
+          (restTimer.paused ? 'Pausad • ' : 'Vila • ') + restTimer.exerciseName;
+        document.getElementById('rest-clock-display').textContent = formatMMSS(remSec);
+
+        const totalMs = Math.max(1000, restTimer.totalSeconds * 1000);
+        const pct = Math.max(0, Math.min(100, (remMs / totalMs) * 100));
+        document.getElementById('rest-progress-fill').style.width = pct + '%';
+        document.getElementById('rest-pause-btn').textContent = restTimer.paused ? 'Fortsätt' : 'Pausa';
+
+        if (!restTimer.paused && remMs <= 0) {
+          completeRestTimer();
+        }
+      }
+
+      function completeRestTimer() {
+        stopRestTimer();
+        playCompletionChime();
+        triggerHaptic([120, 70, 120]);
+        showToast('Vilan är klar – kör nästa set!');
+      }
+
+      function adjustRestTimer(deltaSeconds) {
+        if (!restTimer.active) return;
+        const deltaMs = deltaSeconds * 1000;
+        if (restTimer.paused) {
+          restTimer.remainingMsWhenPaused = Math.max(0, restTimer.remainingMsWhenPaused + deltaMs);
+          if (restTimer.remainingMsWhenPaused > restTimer.totalSeconds * 1000) {
+            restTimer.totalSeconds = Math.ceil(restTimer.remainingMsWhenPaused / 1000);
+          }
+        } else {
+          const nextEnd = restTimer.endAt + deltaMs;
+          const nextRemMs = nextEnd - Date.now();
+          if (nextRemMs <= 0) {
+            completeRestTimer();
+            return;
+          }
+          restTimer.endAt = nextEnd;
+          if (nextRemMs > restTimer.totalSeconds * 1000) {
+            restTimer.totalSeconds = Math.ceil(nextRemMs / 1000);
+          }
+        }
+        syncRestTimerDisplay();
+      }
+
+      function togglePauseRestTimer() {
+        if (!restTimer.active) return;
+        if (restTimer.paused) {
+          restTimer.paused = false;
+          restTimer.endAt = Date.now() + restTimer.remainingMsWhenPaused;
+        } else {
+          restTimer.remainingMsWhenPaused = Math.max(0, restTimer.endAt - Date.now());
+          restTimer.paused = true;
+        }
+        syncRestTimerDisplay();
+      }
+
+      function stopRestTimer() {
+        if (restTickId) {
+          clearInterval(restTickId);
+          restTickId = null;
+        }
+        restTimer.active = false;
+        restTimer.paused = false;
+        document.getElementById('rest-timer-wrap').classList.add('hidden');
+      }
+
+      document.getElementById('rest-minus-btn').addEventListener('click', function () { adjustRestTimer(-15); });
+      document.getElementById('rest-plus-btn').addEventListener('click', function () { adjustRestTimer(15); });
+      document.getElementById('rest-pause-btn').addEventListener('click', togglePauseRestTimer);
+      document.getElementById('rest-skip-btn').addEventListener('click', stopRestTimer);
+
+      // Omedelbar omräkning när skärmen på OnePlus 12 låses upp eller fliken återfår fokus
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          syncRestTimerDisplay();
+          updateElapsedSessionClock();
+          if (wakeLockDesired && (!wakeLockSentinel || wakeLockSentinel.released)) {
+            requestScreenWakeLock();
+          }
+        }
+      });
+
+      window.addEventListener('focus', function () {
+        syncRestTimerDisplay();
+        updateElapsedSessionClock();
+      });
+
+      /**
+       * Progressionsjämförelse mot senast sparade pass för samma övning och set
+       */
+      function checkProgression(exId, setIndex, currentWeightStr, currentRepsStr) {
+        const prevSets = getLatestSavedSets(exId);
+        if (!prevSets || prevSets.length === 0) {
+          return { weightUp: false, repsUp: false };
+        }
+        const ref = prevSets[setIndex] || prevSets[prevSets.length - 1];
+        const prevW = parseWeightNumber(ref.weight);
+        const currW = parseWeightNumber(currentWeightStr);
+        const prevR = parseRepsNumber(ref.reps);
+        const currR = parseRepsNumber(currentRepsStr);
+
+        return {
+          weightUp: !Number.isNaN(prevW) && !Number.isNaN(currW) && currW > prevW,
+          repsUp: !Number.isNaN(prevR) && !Number.isNaN(currR) && currR > prevR
+        };
+      }
+
+      /**
+       * Uppdatera toppens progressbar och historikräknare
+       */
+      function refreshHeaderProgress() {
+        let total = 0;
+        let completed = 0;
+
+        ROUTINE.forEach(function (ex) {
+          const st = draftState.exercises[ex.id];
+          if (!st || !st.included) return;
+          total += st.sets.length;
+          st.sets.forEach(function (s) {
+            if (s.done) completed += 1;
+          });
+        });
+
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        document.getElementById('progress-sets-text').textContent = completed + ' / ' + total + ' set klara';
+        document.getElementById('progress-pct-text').textContent = pct + '%';
+        document.getElementById('progress-bar-fill').style.width = pct + '%';
+
+        const pill = document.getElementById('history-count-pill');
+        if (historyList.length > 0) {
+          pill.textContent = String(historyList.length);
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
+
+      /**
+       * Bygg HTML för ett aktivt övningskort
+       */
+      function renderExerciseCard(ex) {
+        const st = draftState.exercises[ex.id];
+        const prevSets = getLatestSavedSets(ex.id);
+        const hasPrev = !!(prevSets && prevSets.length > 0);
+        const tipsOpen = !!expandedTips[ex.id];
+        const allSetsDone = st.sets.length > 0 && st.sets.every(function (s) { return s.done; });
+
+        let prevLineHtml = '';
+        if (hasPrev) {
+          const parts = prevSets.map(function (s) {
+            const wDisp = formatDisplayWeight(s.weight);
+            const wLabel = wDisp !== '' ? wDisp + ' kg' : '0 kg';
+            const rLabel = s.reps !== '' ? String(s.reps) : '–';
+            return escapeHtml(wLabel + ' × ' + rLabel);
+          });
+          prevLineHtml =
+            '<div class="prev-summary">' +
+              '<strong>Förra:</strong>' +
+              '<span>' + parts.join(' &middot; ') + '</span>' +
+            '</div>';
+        }
+
+        const rowsHtml = st.sets.map(function (setObj, idx) {
+          const prog = checkProgression(ex.id, idx, setObj.weight, setObj.reps);
+          const wInputCls = prog.weightUp ? 'is-progressed' : (setObj.done ? 'is-done' : '');
+          const rInputCls = prog.repsUp ? 'is-progressed' : (setObj.done ? 'is-done' : '');
+
+          return (
+            '<div class="set-row">' +
+              '<span class="set-index">' + (idx + 1) + '</span>' +
+              '<div class="field-box">' +
+                '<input type="text" inputmode="decimal" autocomplete="off" ' +
+                  'class="set-input ' + wInputCls + '" ' +
+                  'data-action="edit-weight" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '" ' +
+                  'value="' + escapeHtml(setObj.weight) + '" ' +
+                  'placeholder="' + (ex.id === 'pullups' ? '0' : 'kg') + '" ' +
+                  'aria-label="Vikt i kg för set ' + (idx + 1) + '" />' +
+                '<span class="field-suffix ' + (prog.weightUp ? 'progressed' : '') + '">' +
+                  (prog.weightUp ? '↑' : 'kg') +
+                '</span>' +
+              '</div>' +
+              '<div class="field-box">' +
+                '<input type="text" inputmode="numeric" autocomplete="off" ' +
+                  'class="set-input ' + rInputCls + '" ' +
+                  'data-action="edit-reps" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '" ' +
+                  'value="' + escapeHtml(setObj.reps) + '" ' +
+                  'placeholder="' + escapeHtml(ex.defaultReps) + '" ' +
+                  'aria-label="Repetitioner för set ' + (idx + 1) + '" />' +
+                '<span class="field-suffix ' + (prog.repsUp ? 'progressed' : '') + '">' +
+                  (prog.repsUp ? '↑' : 'reps') +
+                '</span>' +
+              '</div>' +
+              '<button type="button" class="done-btn ' + (setObj.done ? 'checked' : '') + '" ' +
+                'data-action="toggle-done" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '" ' +
+                'aria-label="Markera set ' + (idx + 1) + ' som klart">' +
+                '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+                  '<polyline points="20 6 9 17 4 12"></polyline>' +
+                '</svg>' +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<article class="exercise-card ' + (allSetsDone ? 'completed' : '') + '">' +
+            '<div class="card-top">' +
+              '<div class="card-heading-group">' +
+                '<span class="ex-num">' + ex.order + '</span>' +
+                '<div>' +
+                  '<h3 class="ex-title">' + escapeHtml(ex.name) + '</h3>' +
+                  '<div class="badge-list">' +
+                    '<span class="badge ' + escapeHtml(ex.badgeStyle) + '">' +
+                      (ex.priority ? '★ ' : '') + escapeHtml(ex.focus) +
+                    '</span>' +
+                    (st.prefilled && hasPrev
+                      ? '<span class="badge badge-prefill">Förifylld från förra passet</span>'
+                      : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              (ex.optional
+                ? '<button type="button" class="opt-toggle-btn" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">Dölj</button>'
+                : '') +
+            '</div>' +
+
+            '<div class="card-meta-bar">' +
+              '<div class="meta-specs">' +
+                '<span>Mål: <strong>' + escapeHtml(ex.goal) + '</strong></span>' +
+                '<span>•</span>' +
+                '<span>Vila: <strong>' + escapeHtml(formatRestHuman(ex.restSeconds)) + '</strong></span>' +
+              '</div>' +
+              '<button type="button" class="tips-toggle-btn" data-action="toggle-tips" data-ex="' + escapeHtml(ex.id) + '">' +
+                '<span>Tips</span>' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="transform:rotate(' + (tipsOpen ? '180deg' : '0deg') + ');transition:transform 0.15s ease;">' +
+                  '<polyline points="6 9 12 15 18 9"></polyline>' +
+                '</svg>' +
+              '</button>' +
+            '</div>' +
+
+            (tipsOpen ? '<div class="tips-panel">' + escapeHtml(ex.tips) + '</div>' : '') +
+            prevLineHtml +
+
+            '<div class="sets-table">' +
+              '<div class="sets-head">' +
+                '<span>Set</span>' +
+                '<span>Vikt</span>' +
+                '<span>Reps</span>' +
+                '<span>Klar</span>' +
+              '</div>' +
+              rowsHtml +
+              '<div class="set-controls-row">' +
+                '<button type="button" class="set-ctrl-btn" data-action="remove-set" data-ex="' + escapeHtml(ex.id) + '" ' +
+                  (st.sets.length <= 1 ? 'disabled' : '') + '>- Set</button>' +
+                '<button type="button" class="set-ctrl-btn" data-action="add-set" data-ex="' + escapeHtml(ex.id) + '">+ Set</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      function renderWorkoutPanel() {
+        const coreContainer = document.getElementById('core-exercises-container');
+        const optContainer = document.getElementById('optional-exercises-container');
+
+        coreContainer.innerHTML = ROUTINE
+          .filter(function (ex) { return !ex.optional; })
+          .map(renderExerciseCard)
+          .join('');
+
+        optContainer.innerHTML = ROUTINE
+          .filter(function (ex) { return ex.optional; })
+          .map(function (ex) {
+            const st = draftState.exercises[ex.id];
+            if (st && st.included) {
+              return renderExerciseCard(ex);
+            }
+            return (
+              '<div class="optional-inactive-card">' +
+                '<div style="min-width:0;">' +
+                  '<div style="font-size:0.95rem;font-weight:800;color:#ffffff;">' +
+                    ex.order + '. ' + escapeHtml(ex.name) +
+                  '</div>' +
+                  '<div class="badge-list" style="margin-top:6px;">' +
+                    '<span class="badge ' + escapeHtml(ex.badgeStyle) + '">' + escapeHtml(ex.focus) + '</span>' +
+                    '<span style="font-size:0.76rem;color:#94a3b8;align-self:center;">Mål: ' + escapeHtml(ex.goal) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<button type="button" class="opt-toggle-btn include" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">' +
+                  '+ Lägg till' +
+                '</button>' +
+              '</div>'
+            );
+          })
+          .join('');
+
+        refreshHeaderProgress();
+        updateElapsedSessionClock();
+      }
+
+      /**
+       * Event-delegering för träningsvyn (snabb 120Hz respons utan onödiga omladdningar vid inmatning)
+       */
+      document.getElementById('panel-workout').addEventListener('input', function (e) {
+        const target = e.target;
+        if (!target || target.tagName !== 'INPUT') return;
+        const action = target.getAttribute('data-action');
+        const exId = target.getAttribute('data-ex');
+        const idx = Number(target.getAttribute('data-idx'));
+        if (!exId || Number.isNaN(idx)) return;
+
+        const st = draftState.exercises[exId];
+        if (!st || !st.sets[idx]) return;
+
+        ensureSessionTimerStarted();
+
+        if (action === 'edit-weight') {
+          // Tillåt siffror, komma, punkt och minus
+          const sanitized = target.value.replace(/[^0-9.,-]/g, '');
+          if (sanitized !== target.value) target.value = sanitized;
+          st.sets[idx].weight = sanitized;
+        } else if (action === 'edit-reps') {
+          const sanitizedReps = target.value.replace(/[^0-9]/g, '');
+          if (sanitizedReps !== target.value) target.value = sanitizedReps;
+          st.sets[idx].reps = sanitizedReps;
+        } else {
+          return;
+        }
+
+        saveDraft();
+
+        // Uppdatera progressionspil live utan att tappa markörfokus
+        const prog = checkProgression(exId, idx, st.sets[idx].weight, st.sets[idx].reps);
+        const isWeight = action === 'edit-weight';
+        const isUp = isWeight ? prog.weightUp : prog.repsUp;
+        target.classList.toggle('is-progressed', isUp);
+        if (!isUp) {
+          target.classList.toggle('is-done', st.sets[idx].done);
+        }
+        const suffix = target.nextElementSibling;
+        if (suffix) {
+          suffix.classList.toggle('progressed', isUp);
+          suffix.textContent = isUp ? '↑' : (isWeight ? 'kg' : 'reps');
+        }
+      });
+
+      document.getElementById('panel-workout').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.getAttribute('data-action');
+        const exId = btn.getAttribute('data-ex');
+        const ex = ROUTINE.find(function (item) { return item.id === exId; });
+        if (!ex) return;
+        const st = draftState.exercises[exId];
+
+        if (action === 'toggle-done') {
+          const idx = Number(btn.getAttribute('data-idx'));
+          if (Number.isNaN(idx) || !st.sets[idx]) return;
+          ensureSessionTimerStarted();
+          st.sets[idx].done = !st.sets[idx].done;
+          if (st.sets[idx].weight !== '') {
+            st.sets[idx].weight = formatDisplayWeight(st.sets[idx].weight);
+          }
+          saveDraft();
+          renderWorkoutPanel();
+
+          if (st.sets[idx].done) {
+            triggerHaptic(18);
+            startRestTimer(ex.restSeconds, ex.name);
+          }
+        } else if (action === 'add-set') {
+          const lastSet = st.sets[st.sets.length - 1];
+          st.sets.push({
+            weight: lastSet ? lastSet.weight : '',
+            reps: lastSet && lastSet.reps !== '' ? lastSet.reps : ex.defaultReps,
+            done: false
+          });
+          saveDraft();
+          renderWorkoutPanel();
+        } else if (action === 'remove-set') {
+          if (st.sets.length <= 1) return;
+          st.sets.pop();
+          saveDraft();
+          renderWorkoutPanel();
+        } else if (action === 'toggle-tips') {
+          expandedTips[exId] = !expandedTips[exId];
+          renderWorkoutPanel();
+        } else if (action === 'toggle-optional') {
+          st.included = !st.included;
+          saveDraft();
+          renderWorkoutPanel();
+        }
+      });
+
+      /**
+       * Slutför & spara pass -> Förifyller automatiskt nästa pass
+       */
+      document.getElementById('btn-finish-workout').addEventListener('click', function () {
+        const savedExercises = [];
+        let completedSetCount = 0;
+        let totalVolumeKg = 0;
+
+        ROUTINE.forEach(function (ex) {
+          const st = draftState.exercises[ex.id];
+          if (!st || !st.included) return;
+
+          const doneSets = st.sets.filter(function (s) { return s.done; });
+          if (doneSets.length === 0) return;
+
+          const normalizedSets = doneSets.map(function (s) {
+            const wNum = parseWeightNumber(s.weight);
+            const rNum = parseRepsNumber(s.reps);
+            const cleanW = Number.isNaN(wNum) ? 0 : wNum;
+            const cleanR = Number.isNaN(rNum) ? 0 : rNum;
+
+            if (cleanW > 0 && cleanR > 0) {
+              totalVolumeKg += cleanW * cleanR;
+            }
+            completedSetCount += 1;
+
+            return {
+              weight: formatDisplayWeight(cleanW),
+              reps: cleanR > 0 ? String(cleanR) : String(s.reps || '')
+            };
+          });
+
+          savedExercises.push({
+            id: ex.id,
+            name: ex.name,
+            sets: normalizedSets
+          });
+        });
+
+        if (completedSetCount === 0) {
+          showToast('Bocka av minst ett set innan du sparar passet.');
+          return;
+        }
+
+        const nowMs = Date.now();
+        const dt = format24hDateAndTime(nowMs);
+        const durationSec = draftState.sessionStartedAt
+          ? Math.max(0, Math.floor((nowMs - draftState.sessionStartedAt) / 1000))
+          : 0;
+
+        const record = {
+          id: 'w_' + nowMs,
+          timestamp: nowMs,
+          dateStr: dt.dateStr,
+          timeStr: dt.timeStr,
+          durationSec: durationSec,
+          totalSets: completedSetCount,
+          totalVolumeKg: Math.round(totalVolumeKg * 10) / 10,
+          exercises: savedExercises
+        };
+
+        historyList.unshift(record);
+        saveHistory();
+
+        // Bygg nytt förifyllt utkast baserat på passet som nyss sparades
+        draftState = buildFreshDraft(true);
+        saveDraft();
+        stopRestTimer();
+        triggerHaptic([40, 50, 40]);
+        renderWorkoutPanel();
+        renderHistoryPanel();
+        switchActiveTab('history');
+        showToast('Passet sparat! Nästa pass är nu förifyllt.');
+      });
+
+      /**
+       * Nollställ dagens rutor (med inline-modal, utan att röra historiken)
+       */
+      document.getElementById('btn-reset-today').addEventListener('click', function () {
+        openConfirmModal(
+          'Nollställ dagens rutor?',
+          'Dagens bockrutor och pågående ändringar återställs. Din sparade historik ligger kvar.',
+          'Nollställ',
+          function () {
+            draftState = buildFreshDraft(historyList.length > 0);
+            saveDraft();
+            stopRestTimer();
+            renderWorkoutPanel();
+            showToast('Dagens pass har nollställts.');
+          }
+        );
+      });
+
+      /**
+       * Historikrendering + radering + JSON Export / Import
+       */
+      function renderHistoryPanel() {
+        const container = document.getElementById('history-entries-container');
+
+        if (historyList.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+                '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>' +
+                '<line x1="16" y1="2" x2="16" y2="6"></line>' +
+                '<line x1="8" y1="2" x2="8" y2="6"></line>' +
+                '<line x1="3" y1="10" x2="21" y2="10"></line>' +
+              '</svg>' +
+              '<h3>Inga sparade pass ännu</h3>' +
+              '<p>Slutför ditt första pass under fliken Passet så sparas datum, tid (24h), volym och alla set här.</p>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = historyList.map(function (entry) {
+          const isOpen = !!expandedHistory[entry.id];
+          const volFormatted = Number(entry.totalVolumeKg || 0).toLocaleString('sv-SE');
+          const durText = entry.durationSec ? ' • ' + formatElapsedMMSS(entry.durationSec) : '';
+
+          let detailsHtml = '';
+          if (isOpen && Array.isArray(entry.exercises)) {
+            const exBlocks = entry.exercises.map(function (exItem) {
+              const pills = (exItem.sets || []).map(function (s, idx) {
+                const wText = formatDisplayWeight(s.weight) || '0';
+                const rText = s.reps || '–';
+                return (
+                  '<span class="hist-pill">' +
+                    'Set ' + (idx + 1) + ': <strong>' + escapeHtml(wText) + ' kg</strong> × ' + escapeHtml(rText) +
+                  '</span>'
+                );
+              }).join('');
+
+              return (
+                '<div>' +
+                  '<div class="hist-ex-title">' + escapeHtml(exItem.name) + '</div>' +
+                  '<div class="hist-set-pills">' + pills + '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+            detailsHtml =
+              '<div class="history-body">' +
+                exBlocks +
+                '<button type="button" class="hist-delete-btn" data-hist-delete="' + escapeHtml(entry.id) + '">' +
+                  'Radera pass' +
+                '</button>' +
+              '</div>';
+          }
+
+          return (
+            '<article class="history-card">' +
+              '<button type="button" class="history-head-btn" data-hist-toggle="' + escapeHtml(entry.id) + '">' +
+                '<div>' +
+                  '<div>' +
+                    '<span class="history-date">' + escapeHtml(entry.dateStr) + '</span>' +
+                    '<span class="history-clock">' + escapeHtml(entry.timeStr) + '</span>' +
+                  '</div>' +
+                  '<div class="history-sub">' +
+                    '<span><strong>' + escapeHtml(entry.totalSets) + '</strong> set</span>' +
+                    '<span>•</span>' +
+                    '<span>' + escapeHtml(volFormatted) + ' kg volym' + escapeHtml(durText) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" style="flex-shrink:0;transform:rotate(' + (isOpen ? '180deg' : '0deg') + ');transition:transform 0.15s ease;">' +
+                  '<polyline points="6 9 12 15 18 9"></polyline>' +
+                '</svg>' +
+              '</button>' +
+              detailsHtml +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('history-entries-container').addEventListener('click', function (e) {
+        const toggleBtn = e.target.closest('button[data-hist-toggle]');
+        if (toggleBtn) {
+          const id = toggleBtn.getAttribute('data-hist-toggle');
+          expandedHistory[id] = !expandedHistory[id];
+          renderHistoryPanel();
+          return;
+        }
+
+        const delBtn = e.target.closest('button[data-hist-delete]');
+        if (delBtn) {
+          const delId = delBtn.getAttribute('data-hist-delete');
+          openConfirmModal(
+            'Radera sparat pass?',
+            'Passet tas bort permanent från din historik på denna enhet.',
+            'Radera',
+            function () {
+              historyList = historyList.filter(function (item) { return item.id !== delId; });
+              saveHistory();
+              renderHistoryPanel();
+              refreshHeaderProgress();
+              showToast('Passet har raderats.');
+            }
+          );
+        }
+      });
+
+      // JSON-export
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        try {
+          const dt = format24hDateAndTime(Date.now());
+          const payload = {
+            app: 'axel-dragpass',
+            version: 1,
+            exportedAt: dt.dateStr + ' ' + dt.timeStr,
+            history: historyList,
+            draft: draftState
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'axel-dragpass-backup-' + dt.dateStr + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('Backup exporterad som JSON-fil.');
+        } catch (err) {
+          showToast('Kunde inte exportera backupfilen.');
+        }
+      });
+
+      // JSON-import
+      const fileInput = document.getElementById('file-import-input');
+      document.getElementById('btn-import-json').addEventListener('click', function () {
+        fileInput.value = '';
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            const incomingHistory = Array.isArray(parsed)
+              ? parsed
+              : (parsed && Array.isArray(parsed.history) ? parsed.history : null);
+
+            if (!incomingHistory) {
+              showToast('Ogiltig backupfil – ingen historik hittades.');
+              return;
+            }
+
+            // Sanera importerade poster och säkerställ 24h-tidsstämpel
+            const validEntries = incomingHistory
+              .filter(function (item) {
+                return item && typeof item === 'object' && Array.isArray(item.exercises);
+              })
+              .map(function (item, idx) {
+                const ts = Number(item.timestamp) || Date.now() - idx * 1000;
+                const dt = format24hDateAndTime(ts);
+                return {
+                  id: String(item.id || ('imp_' + ts + '_' + idx)),
+                  timestamp: ts,
+                  dateStr: String(item.dateStr || dt.dateStr),
+                  timeStr: dt.timeStr,
+                  durationSec: Number(item.durationSec) || 0,
+                  totalSets: Number(item.totalSets) || 0,
+                  totalVolumeKg: Number(item.totalVolumeKg) || 0,
+                  exercises: item.exercises.map(function (exObj) {
+                    return {
+                      id: String(exObj.id || ''),
+                      name: String(exObj.name || 'Övning'),
+                      sets: Array.isArray(exObj.sets)
+                        ? exObj.sets.map(function (s) {
+                            return {
+                              weight: formatDisplayWeight(s && s.weight !== undefined ? s.weight : ''),
+                              reps: s && s.reps !== undefined ? String(s.reps) : ''
+                            };
+                          })
+                        : []
+                    };
+                  })
+                };
+              });
+
+            historyList = validEntries;
+            saveHistory();
+            draftState = buildFreshDraft(true);
+            saveDraft();
+            renderWorkoutPanel();
+            renderHistoryPanel();
+            refreshHeaderProgress();
+            showToast('Backup importerad (' + validEntries.length + ' pass).');
+          } catch (err) {
+            showToast('Kunde inte läsa JSON-filen.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      /**
+       * Fliknavigering
+       */
+      function switchActiveTab(tabName) {
+        const isWorkout = tabName === 'workout';
+        document.getElementById('panel-workout').classList.toggle('hidden', !isWorkout);
+        document.getElementById('panel-history').classList.toggle('hidden', isWorkout);
+        document.getElementById('tab-btn-workout').classList.toggle('active', isWorkout);
+        document.getElementById('tab-btn-history').classList.toggle('active', !isWorkout);
+        if (!isWorkout) {
+          renderHistoryPanel();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('tab-btn-workout').addEventListener('click', function () {
+        switchActiveTab('workout');
+      });
+      document.getElementById('tab-btn-history').addEventListener('click', function () {
+        switchActiveTab('history');
+      });
+
+      /**
+       * Toast & Inline-modal
+       */
+      function showToast(message) {
+        const el = document.getElementById('toast-banner');
+        el.textContent = message;
+        el.classList.remove('hidden');
+        if (toastTimerId) clearTimeout(toastTimerId);
+        toastTimerId = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2600);
+      }
+
+      function openConfirmModal(title, bodyText, confirmText, onConfirm) {
+        document.getElementById('modal-heading').textContent = title;
+        document.getElementById('modal-body-text').textContent = bodyText;
+        document.getElementById('modal-confirm-btn').textContent = confirmText;
+        modalConfirmCallback = onConfirm;
+        document.getElementById('modal-overlay').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('modal-overlay').classList.add('hidden');
+        modalConfirmCallback = null;
+      }
+
+      document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+      document.getElementById('modal-confirm-btn').addEventListener('click', function () {
+        const fn = modalConfirmCallback;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+
+      // Initiera vid sidladdning
+      renderWorkoutPanel();
+    })();
+  </script>
+</body>
+</html>
