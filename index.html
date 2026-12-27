@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#05070a" />
+  <meta name="theme-color" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Axel &amp; Drag" />
   <title>Axel- &amp; Dragpass</title>
-  <!-- Subpath-säker inline SVG-ikon för GitHub Pages -->
-  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2305070a'/%3E%3Crect x='10' y='10' width='172' height='172' rx='36' fill='%230f141d' stroke='%2322c55e' stroke-width='6'/%3E%3Cg fill='%2322c55e'%3E%3Crect x='34' y='64' width='18' height='64' rx='6'/%3E%3Crect x='56' y='76' width='12' height='40' rx='4'/%3E%3Crect x='68' y='90' width='56' height='12' rx='4' fill='%2338bdf8'/%3E%3Crect x='124' y='76' width='12' height='40' rx='4'/%3E%3Crect x='140' y='64' width='18' height='64' rx='6'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
 
   <style>
     :root {
       /* AMOLED-optimerad palett för OnePlus 12 LTPO-skärm */
-      --bg-amoled: #05070a;
+      --bg-amoled: #000000;
       --bg-card: #0f141d;
       --bg-card-elevated: #141b27;
       --bg-input: #1a2232;
@@ -96,7 +96,7 @@
       position: sticky;
       top: 0;
       z-index: 35;
-      background: rgba(5, 7, 10, 0.92);
+      background: rgba(0, 0, 0, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-base);
@@ -169,7 +169,6 @@
 
     .wakelock-chip.active .wakelock-dot {
       background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
     }
 
     /* Framstegsrad */
@@ -203,10 +202,12 @@
 
     .progress-bar-fill {
       height: 100%;
-      width: 0%;
+      width: 100%;
       background: linear-gradient(90deg, var(--emerald), var(--sky));
       border-radius: var(--radius-pill);
-      transition: width 0.22s ease;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.22s ease;
     }
 
     /* Toppflikar */
@@ -382,6 +383,29 @@
     .meta-specs strong {
       color: var(--text-primary);
       font-weight: 700;
+    }
+
+    .rest-setting {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rest-adjust-btn {
+      min-width: 46px;
+      min-height: 44px;
+      padding: 0 7px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    .rest-adjust-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .tips-toggle-btn {
@@ -588,6 +612,42 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .custom-exercise-bar {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .custom-exercise-btn {
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      color: #4ade80;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .custom-delete-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-soft);
+      color: #fb7185;
+      font-size: 0.76rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .optional-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .optional-header h2 {
@@ -869,7 +929,8 @@
       height: 100%;
       width: 100%;
       background: linear-gradient(90deg, var(--emerald), var(--sky));
-      transition: width 0.2s linear;
+      transform-origin: left center;
+      transition: transform 0.2s linear;
     }
 
     .rest-content {
@@ -964,12 +1025,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: max(16px, var(--safe-top)) 16px max(16px, var(--safe-bottom));
     }
 
     .modal-box {
       width: 100%;
       max-width: 370px;
+      max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 32px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-card);
@@ -1014,6 +1078,289 @@
     .modal-btn.danger {
       background: var(--danger);
       color: #ffffff;
+    }
+
+    .backup-preview-summary {
+      margin-top: 12px;
+      padding: 0;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .backup-preview-actions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .backup-preview-actions .replace {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .backup-preview-actions .merge {
+      background: var(--emerald);
+      color: #052e16;
+    }
+
+    .backup-preview-status {
+      margin-top: 12px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .custom-modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 14px;
+    }
+
+    .custom-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .custom-field label {
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .custom-field input {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: #ffffff;
+      padding: 0 12px;
+      font-size: 1rem;
+    }
+
+    .custom-field-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .custom-checkbox {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .custom-checkbox input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--emerald);
+    }
+
+    .exercise-info-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--sky-border);
+      background: var(--sky-soft);
+      color: #7dd3fc;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .exercise-title-btn {
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      padding: 0;
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: left;
+    }
+
+    .card-action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .bank-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .bank-search,
+    .bank-category {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: #ffffff;
+      padding: 0 12px;
+      font-size: 0.92rem;
+    }
+
+    .bank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100dvh - 190px);
+      overflow-y: auto;
+    }
+
+    .bank-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border-base);
+      border-radius: var(--radius-card);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 14px;
+    }
+
+    .bank-item-name {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .bank-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+    }
+
+    .evidence-stars {
+      color: var(--amber);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .exercise-detail {
+      max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 32px);
+      overflow-y: auto;
+    }
+
+    .detail-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-base);
+    }
+
+    .detail-section h4 {
+      margin: 0 0 6px;
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .detail-section p {
+      margin: 0;
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .detail-name {
+      margin: 0;
+      color: #ffffff;
+      font-size: 1.08rem;
+    }
+
+    .detail-english {
+      margin-top: 4px;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+    }
+
+    .routine-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-base);
+      border-radius: var(--radius-card);
+      padding: 10px;
+    }
+
+    .routine-select {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: #ffffff;
+      padding: 0 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .routine-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .routine-action-btn {
+      min-height: 48px;
+      min-width: 48px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-elevated);
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0 10px;
+    }
+
+    .routine-action-btn.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+      color: #fb7185;
+    }
+
+    @media (max-width: 560px) {
+      .routine-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .routine-actions {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .routine-action-btn {
+        min-width: 0;
+        padding: 0 6px;
+      }
+
+      .custom-exercise-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .custom-exercise-btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -1062,6 +1409,19 @@
 
     <!-- Flik 1: Passet -->
     <main id="panel-workout" class="view-panel">
+      <section class="routine-bar" aria-label="Träningsupplägg">
+        <select id="routine-select" class="routine-select" aria-label="Välj träningsupplägg"></select>
+        <div class="routine-actions">
+          <button id="routine-new-btn" type="button" class="routine-action-btn" title="Nytt upplägg">Ny</button>
+          <button id="routine-rename-btn" type="button" class="routine-action-btn" title="Byt namn">Namn</button>
+          <button id="routine-duplicate-btn" type="button" class="routine-action-btn" title="Duplicera upplägg">Kopiera</button>
+          <button id="routine-delete-btn" type="button" class="routine-action-btn danger" title="Ta bort upplägg">Ta bort</button>
+        </div>
+      </section>
+      <div class="custom-exercise-bar">
+        <button id="btn-open-exercise-bank" type="button" class="custom-exercise-btn">Övningsbank</button>
+        <button id="btn-add-custom-exercise" type="button" class="custom-exercise-btn">+ Lägg till egen övning</button>
+      </div>
       <div id="core-exercises-container" style="display:flex;flex-direction:column;gap:14px;"></div>
 
       <section class="optional-wrapper" aria-label="Valfria övningar vid extra tid">
@@ -1128,9 +1488,9 @@
     <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
     <!-- Bekräftelsemodal -->
-    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-heading" tabindex="-1">
       <div class="modal-box">
-        <h3 id="modal-heading">Bekräfta</h3>
+        <h3 id="modal-heading" tabindex="-1">Bekräfta</h3>
         <p id="modal-body-text"></p>
         <div class="modal-btns">
           <button id="modal-cancel-btn" type="button" class="modal-btn cancel">Avbryt</button>
@@ -1138,47 +1498,114 @@
         </div>
       </div>
     </div>
+
+    <!-- Namn på träningsupplägg -->
+    <div id="routine-name-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="routine-name-heading" tabindex="-1">
+      <div class="modal-box">
+        <h3 id="routine-name-heading" tabindex="-1">Nytt träningsupplägg</h3>
+        <form id="routine-name-form" class="custom-modal-form">
+          <div class="custom-field">
+            <label for="routine-name-input">Namn</label>
+            <input id="routine-name-input" type="text" maxlength="60" required autocomplete="off" placeholder="Ex. Ryggpass" />
+          </div>
+          <div class="modal-btns">
+            <button id="routine-name-cancel-btn" type="button" class="modal-btn cancel">Avbryt</button>
+            <button type="submit" class="modal-btn" style="background:var(--emerald);color:#052e16;">Spara</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Evidensbaserad övningsbank -->
+    <div id="exercise-bank-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="exercise-bank-heading" tabindex="-1">
+      <div class="modal-box" style="max-width:520px;">
+        <h3 id="exercise-bank-heading" tabindex="-1">Övningsbank</h3>
+        <div class="bank-toolbar">
+          <input id="exercise-bank-search" class="bank-search" type="search" placeholder="Sök övning eller muskelgrupp" autocomplete="off" />
+          <select id="exercise-bank-category" class="bank-category" aria-label="Kategori">
+            <option value="">Alla kategorier</option>
+          </select>
+        </div>
+        <div id="exercise-bank-list" class="bank-list"></div>
+        <div class="modal-btns">
+          <button id="exercise-bank-close-btn" type="button" class="modal-btn cancel" style="grid-column:1/-1;">Stäng</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Information om en övning -->
+    <div id="exercise-detail-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="exercise-detail-name" tabindex="-1">
+      <div class="modal-box exercise-detail">
+        <h3 id="exercise-detail-name" class="detail-name" tabindex="-1"></h3>
+        <div id="exercise-detail-english" class="detail-english"></div>
+        <div id="exercise-detail-content"></div>
+        <div class="modal-btns">
+          <button id="exercise-detail-close-btn" type="button" class="modal-btn cancel">Stäng</button>
+          <button id="exercise-detail-add-btn" type="button" class="modal-btn" style="background:var(--emerald);color:#052e16;">Lägg till i passet</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulärmodal för egna övningar -->
+    <div id="custom-exercise-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="custom-exercise-modal-heading" tabindex="-1">
+      <div class="modal-box">
+        <h3 id="custom-exercise-modal-heading" tabindex="-1">Ny egen övning</h3>
+        <form id="custom-exercise-form" class="custom-modal-form">
+          <div class="custom-field">
+            <label for="custom-exercise-name">Namn</label>
+            <input id="custom-exercise-name" name="name" type="text" maxlength="80" required autocomplete="off" placeholder="Ex. Liggande rodd" />
+          </div>
+          <div class="custom-field">
+            <label for="custom-exercise-focus">Muskelgrupp eller fokus</label>
+            <input id="custom-exercise-focus" name="focus" type="text" maxlength="80" required autocomplete="off" placeholder="Ex. Övre rygg" />
+          </div>
+          <div class="custom-field-row">
+            <div class="custom-field">
+              <label for="custom-exercise-sets">Startset</label>
+              <input id="custom-exercise-sets" name="sets" type="number" min="1" max="12" value="3" required inputmode="numeric" />
+            </div>
+            <div class="custom-field">
+              <label for="custom-exercise-reps">Reps</label>
+              <input id="custom-exercise-reps" name="reps" type="number" min="1" max="100" value="10" required inputmode="numeric" />
+            </div>
+            <div class="custom-field">
+              <label for="custom-exercise-rest">Vila (s)</label>
+              <input id="custom-exercise-rest" name="rest" type="number" min="0" max="3600" step="15" value="75" required inputmode="numeric" />
+            </div>
+          </div>
+          <label class="custom-checkbox" for="custom-exercise-optional">
+            <input id="custom-exercise-optional" name="optional" type="checkbox" />
+            <span>Gör till valfri övning</span>
+          </label>
+          <div class="modal-btns">
+            <button id="custom-exercise-cancel-btn" type="button" class="modal-btn cancel">Avbryt</button>
+            <button type="submit" class="modal-btn" style="background:var(--emerald);color:#052e16;">Lägg till</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Förhandsvisning innan backup ändrar sparad data -->
+    <div id="backup-preview-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="backup-preview-heading" aria-describedby="backup-preview-description" tabindex="-1">
+      <div class="modal-box">
+        <h3 id="backup-preview-heading" tabindex="-1">Förhandsgranska backup</h3>
+        <p id="backup-preview-description">Inget ändras innan du väljer ett alternativ. Ersätt byter ut datakategorier som finns i filen. Slå samman lägger till nya poster och behåller lokala poster vid ID-krock; det aktiva upplägget och utkastet lämnas kvar.</p>
+        <div id="backup-preview-summary" class="backup-preview-summary" aria-live="polite"></div>
+        <p id="backup-preview-status" class="backup-preview-status hidden" role="status" aria-live="polite"></p>
+        <div id="backup-preview-actions" class="modal-btns backup-preview-actions">
+          <button id="backup-preview-cancel-btn" type="button" class="modal-btn cancel">Avbryt</button>
+          <button id="backup-preview-replace-btn" type="button" class="modal-btn replace">Ersätt data</button>
+          <button id="backup-preview-merge-btn" type="button" class="modal-btn merge">Slå samman</button>
+        </div>
+      </div>
+    </div>
   </div>
 
+  <script src="./storage-write-queue.js"></script>
+  <script src="./backup-import-plan.js"></script>
   <script>
-    (function () {
+    (async function () {
       'use strict';
-
-      /**
-       * Dynamiskt Web App Manifest (data-URI, subpath-säkert för GitHub Pages)
-       */
-      function attachManifest() {
-        try {
-          const iconSvg = document.getElementById('app-favicon').getAttribute('href');
-          const manifestObj = {
-            name: 'Axel- & Dragpass',
-            short_name: 'Axel & Drag',
-            description: 'Träningslogg för deltoideus, rygg och grepp.',
-            start_url: './',
-            scope: './',
-            display: 'standalone',
-            orientation: 'portrait',
-            background_color: '#05070a',
-            theme_color: '#05070a',
-            icons: [
-              {
-                src: iconSvg,
-                sizes: '192x192 512x512',
-                type: 'image/svg+xml',
-                purpose: 'any maskable'
-              }
-            ]
-          };
-          const encoded = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-          const link = document.createElement('link');
-          link.rel = 'manifest';
-          link.href = encoded;
-          document.head.appendChild(link);
-        } catch (e) {
-          // Fortsätt normalt om manifest ej kan skapas
-        }
-      }
-      attachManifest();
 
       /**
        * XSS-skydd för alla dynamiska strängar som renderas i HTML
@@ -1258,6 +1685,7 @@
       }
 
       function formatRestHuman(seconds) {
+        if (seconds <= 0) return '0 s';
         if (seconds % 60 === 0) {
           return (seconds / 60) + ' min';
         }
@@ -1267,10 +1695,46 @@
         return seconds + ' s';
       }
 
+      const EXERCISE_BANK = [
+        { id:'bank-bench-press', category:'Bröst', name:'Bänkpress', english:'Barbell Bench Press', evidence:'★★★★★', evidenceScore:5, evidenceText:'Stort underlag av RCT och metaanalyser för styrka och bröstvolym.', settings:'Plan bänk. Grepp strax utanför axelbredd. Pressas vertikalt uppåt.', execution:'Dra ihop skulderbladen, sänk kontrollerat till nedre bröstet och pressa upp.', feeling:'Djup stretch över bröstkorgen i botten och tryck mot mitten på vägen upp.', primary:'Stora bröstmuskeln (Pectoralis major).', secondary:'Triceps, främre axlar.', setsReps:'3–4 set × 6–10 reps', restSeconds:150 },
+        { id:'bank-incline-db-press', category:'Bröst', name:'Lutande hantelpress', english:'Incline Dumbbell Press', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Mindre studier stöder övre brösttillväxt vid cirka 30° lutning.', settings:'Bänk i 30–45°. Pressas rakt uppåt.', execution:'Starta vid övre bröstet, vinkla armbågarna lätt och pressa upp utan att slå ihop hantlarna.', feeling:'Spänning och stretch i övre bröstet under nyckelbenen.', primary:'Övre bröstmuskeln (Pectoralis major, clavicular head).', secondary:'Främre axlar, triceps.', setsReps:'3–4 set × 8–12 reps', restSeconds:105 },
+        { id:'bank-cable-fly', category:'Bröst', name:'Kabelcross', english:'Cable Flyes', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'Stark biomekanik och EMG-stöd, men få stora långtidsstudier.', settings:'Kablar i brösthöjd eller högre läge. Förs ihop i en båge framför kroppen.', execution:'Steg framåt för konstant spänning, håll armbågarna lätt böjda och håll 1 sekund i toppen.', feeling:'Klämkänsla i bröstet och kontrollerad stretch i bottenläget.', primary:'Stora bröstmuskeln.', secondary:'Främre axlar, biceps.', setsReps:'3 set × 12–15 reps', restSeconds:75 },
+        { id:'bank-lat-pulldown', category:'Rygg – Lats', name:'Latsdrag', english:'Lat Pulldown', evidence:'★★★★☆', evidenceScore:4, evidenceText:'Välstuderad kring greppbredd och aktivering.', settings:'Högt kabelfäste, medelbrett till brett överhandsgrepp. Dras vertikalt nedåt.', execution:'Luta lätt bakåt, sänk axlarna och dra stången mot övre bröstet.', feeling:'Bred dragkänsla längs ryggens sidor.', primary:'Breda ryggmuskeln (Latissimus dorsi).', secondary:'Biceps, mellersta ryggen, underarmar.', setsReps:'3–4 set × 8–12 reps', restSeconds:105 },
+        { id:'bank-pullups', category:'Rygg – Lats', name:'Chins / Pull-ups', english:'Chin-ups / Pull-ups', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Stark praktisk grund och EMG-/styrkestudier, färre stora MRI-jämförelser.', settings:'Högt räck. Överhandsgrepp för mer lats, underhand för mer biceps.', execution:'Häng med raka armar, dra ned skulderbladen och upp bröstet mot räcket utan att gunga.', feeling:'Aktivering i hela övre ryggen och längs sidorna.', primary:'Lats, övre rygg.', secondary:'Biceps, bål, greppstyrka.', setsReps:'3–4 set × 5–10 reps', restSeconds:120 },
+        { id:'bank-straight-arm-pulldown', category:'Rygg – Lats', name:'Raka latsdrag i kabel', english:'Straight-Arm Pulldown', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'God biomekanik för latsisolering, saknar stora långtidsstudier.', settings:'Högsta kabelfästet. Nästan raka armar och bågformad nedåtdragning.', execution:'Steg bakåt, håll mikroböj i armarna och tryck stången mot låren.', feeling:'Isolerad spänning i latsen utan att biceps tar över.', primary:'Breda ryggmuskeln.', secondary:'Triceps långa huvud, bål.', setsReps:'3 set × 12–15 reps', restSeconds:75 },
+        { id:'bank-barbell-row', category:'Rygg – Helrygg', name:'Skivstångsrodd', english:'Barbell Bent-Over Row', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'God EMG-data och biomekanik, få direktjämförande MRI-studier.', settings:'Fristående skivstång, lätt böjda knän och neutral rygg omkring 45° lutning.', execution:'Dra stången mot naveln och kläm ihop skulderbladen.', feeling:'Tung kontraktion mitt mellan skulderbladen.', primary:'Mellersta ryggen, rhomboideus och trapezius.', secondary:'Bakre axlar, ländrygg, biceps.', setsReps:'3–4 set × 6–10 reps', restSeconds:105 },
+        { id:'bank-seated-row', category:'Rygg – Helrygg', name:'Sittande kabelrodd', english:'Seated Cable Row', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Flera tränings- och EMG-studier med god ländryggsavlastning.', settings:'Lågt kabelfäste, fötter mot plattan och lätt böjda knän.', execution:'Dra handtaget mot nedre magen, låt skulderbladen glida isär och kläm dem tillbaka.', feeling:'Stretch i mitten av ryggen och klämkänsla mellan skulderbladen.', primary:'Mellersta ryggen, lats och trapezius.', secondary:'Biceps, bakre axlar.', setsReps:'3–4 set × 8–12 reps', restSeconds:105 },
+        { id:'bank-chest-supported-row', category:'Rygg – Helrygg', name:'Bröststödd rodd', english:'Chest-Supported Row', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Stark biomekanisk fördel som avlastar ländryggen.', settings:'Roddmaskin med bröststöd eller lutande bänk runt 30°.', execution:'Pressa bröstet mot dynan, dra armbågarna bakåt och sträck skulderbladen fullt i botten.', feeling:'Ren muskelutmattning i övre/mellersta ryggen.', primary:'Övre och mellersta ryggen.', secondary:'Bakre axlar, biceps.', setsReps:'3–4 set × 8–12 reps', restSeconds:105 },
+        { id:'bank-face-pulls', category:'Rygg – Helrygg', name:'Facepulls', english:'Cable Face Pulls', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'Vanlig i rehab med EMG-stöd, saknar större hypertrofistudier.', settings:'Kabelfäste i ansiktshöjd eller strax över, rephandtag.', execution:'Dra mot pannan samtidigt som du drar isär händerna och roterar ut axlarna.', feeling:'Känsla på baksida axel och högt mellan skulderbladen.', primary:'Bakre axlar och rotatorkuff.', secondary:'Övre rygg, biceps.', setsReps:'3 set × 15–20 reps', restSeconds:75 },
+        { id:'bank-military-press', category:'Axlar', name:'Militärpress', english:'Overhead Barbell Press', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Välstuderad för styrka och främre axel, mindre isolerad data för utsida axel.', settings:'Stående skivstång i brösthöjd. Grepp strax utanför axelbredd.', execution:'Spänn mage och rumpa, pressa upp förbi ansiktet och sänk till nyckelbenen.', feeling:'Tung belastning i framsida axel och bålstabilitet.', primary:'Främre och mellersta axel.', secondary:'Triceps, övre bröst, bål.', setsReps:'3–4 set × 5–8 reps', restSeconds:150 },
+        { id:'bank-lateral-raise', category:'Axlar', name:'Sidolyft', english:'Lateral Raise', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Ny studie visar likvärdig tillväxt mellan kabel och hantel.', settings:'Hantlar eller kabel. Lyft utåt 15–30° framför kroppen till axelhöjd.', execution:'Lyft kontrollerat, led med armbågarna och undvik att dra axlarna mot öronen.', feeling:'Lokaliserad mjölksyra på utsidan av axeln.', primary:'Mellersta axeln.', secondary:'Övre trapezius.', setsReps:'3–4 set × 12–15 reps', restSeconds:75 },
+        { id:'bank-reverse-pec-dec', category:'Axlar', name:'Omvänd Pec-Dec', english:'Reverse Pec-Dec Fly', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'Stöds främst av EMG och anatomi, saknar stora långtidsstudier.', settings:'Bröstet mot dynan och handtag i axelhöjd. Förs bakåt i en båge.', execution:'Håll nästan raka armar och undvik att knipa skulderbladen överdrivet.', feeling:'Skarp isolerad kontakt på baksida axel.', primary:'Bakre axeln.', secondary:'Rhomboideus, mellersta trapezius.', setsReps:'3 set × 12–15 reps', restSeconds:75 },
+        { id:'bank-squat', category:'Framsida lår', name:'Knäböj', english:'Barbell Back Squat', evidence:'★★★★★', evidenceScore:5, evidenceText:'Mest välstuderade benövningen med stort underlag för quads, gluteus och adduktorer.', settings:'Stång på övre rygg/axlar, fötter axelbrett eller något bredare.', execution:'Andas och spänn bålen, sätt dig ned i höft och knän och pressa upp genom foten.', feeling:'Belastning i framsida/insida lår och rumpa.', primary:'Quadriceps, gluteus maximus och adduktorer.', secondary:'Ländrygg, bål.', setsReps:'3–4 set × 5–10 reps', restSeconds:150 },
+        { id:'bank-leg-press', category:'Framsida lår', name:'Benpress', english:'Leg Press', evidence:'★★★★☆', evidenceScore:4, evidenceText:'Flera jämförelser visar likvärdig quad-tillväxt som knäböj.', settings:'Ryggen helt i dynan, fötter lågt och axelbrett på plattan.', execution:'Sänk djupt utan att ländryggen lyfter och pressa upp kontrollerat.', feeling:'Pump och trötthet i framsida lår.', primary:'Framsida lår.', secondary:'Rumpa, insida lår.', setsReps:'3–4 set × 10–15 reps', restSeconds:105 },
+        { id:'bank-leg-extension', category:'Framsida lår', name:'Benspark', english:'Leg Extension', evidence:'★★★★☆', evidenceScore:4, evidenceText:'RCT-stöd visar överlägsen tillväxt i rectus femoris jämfört med knäböj.', settings:'Knäleden i linje med maskinens rotationsaxel, kudde ovanför vristen.', execution:'Sträck benen helt, håll kort i toppen och sänk kontrollerat.', feeling:'Skarp isolerad spänning över framsidan av låret.', primary:'Framsida lår, särskilt rectus femoris.', secondary:'Inga stora sekundära muskler.', setsReps:'3 set × 12–15 reps', restSeconds:75 },
+        { id:'bank-seated-leg-curl', category:'Baksida ben & Rumpa', name:'Sittande lårcurl', english:'Seated Leg Curl', evidence:'★★★★☆', evidenceScore:4, evidenceText:'MRI-studie visar bättre hamstrings-tillväxt än liggande lårcurl.', settings:'Knäleden i linje med maskinens axel, lårkudden hårt mot låren.', execution:'Böj benen bakåt under sitsen, håll 1 sekund och släpp kontrollerat.', feeling:'Stretch i bottenläget och djup sammandragning bak i låret.', primary:'Samtliga delar av hamstrings.', secondary:'Vader.', setsReps:'3 set × 10–15 reps', restSeconds:75 },
+        { id:'bank-prone-leg-curl', category:'Baksida ben & Rumpa', name:'Liggande lårcurl', english:'Lying / Prone Leg Curl', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Fungerar bra men slogs av sittande lårcurl i direkt MRI-jämförelse.', settings:'Ligg på mage, knäleden i linje med maskinens axel.', execution:'Pressa höften mot dynan, böj benen upp mot rumpan och sänk långsamt.', feeling:'Skarp kontraktion och pump i baksida lår.', primary:'Baksida lår.', secondary:'Vader.', setsReps:'3 set × 10–15 reps', restSeconds:75 },
+        { id:'bank-rdl', category:'Baksida ben & Rumpa', name:'Rumänska marklyft', english:'Romanian Deadlift', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Stark biomekanik och god EMG-data, färre direkta MRI-dueller.', settings:'Stående med skivstång eller hantlar framför låren.', execution:'Skjut höften bakåt med lätt böjda knän, följ benen och pressa höften framåt.', feeling:'Stretch i baksida lår i botten och spänning i rumpan uppåt.', primary:'Hamstrings och gluteus maximus.', secondary:'Ländrygg, grepp, övre rygg.', setsReps:'3–4 set × 8–12 reps', restSeconds:105 },
+        { id:'bank-hip-thrust', category:'Baksida ben & Rumpa', name:'Hip Thrust', english:'Barbell Hip Thrust', evidence:'★★★★☆', evidenceScore:4, evidenceText:'MRI-jämförelser visar lika stark gluteustillväxt som knäböj.', settings:'Skulderbladen mot en plan bänk, vadderad stång över höftvecket.', execution:'Haka lätt indragen, pressa upp höften genom hälarna och kläm ihop rumpan.', feeling:'Maximal spänning i sätet i toppläget.', primary:'Gluteus maximus.', secondary:'Framsida lår.', setsReps:'3–4 set × 8–12 reps', restSeconds:105 },
+        { id:'bank-standing-calf', category:'Vader', name:'Stående vadpress', english:'Standing Calf Raise', evidence:'★★★★☆', evidenceScore:4, evidenceText:'MRI-stöd visar bättre tillväxt i gastrocnemius än sittande vadpress.', settings:'Framfoten på kanten och raka knän.', execution:'Sänk hälarna till stretch, pausa och pressa upp högt på tå.', feeling:'Djup stretch i botten och kraftig sammandragning i toppen.', primary:'Gastrocnemius och soleus.', secondary:'Fotstabilisatorer.', setsReps:'3–4 set × 10–15 reps', restSeconds:75 },
+        { id:'bank-seated-calf', category:'Vader', name:'Sittande vadpress', english:'Seated Calf Raise', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'Ger begränsad gastrocnemius-tillväxt jämfört med stående vadpress.', settings:'Sittande med knäna i cirka 90° och kuddar över låren.', execution:'Sänk hälarna djupt och pressa upp på framfoten.', feeling:'Arbete djupare i underbenet, särskilt soleus.', primary:'Soleus.', secondary:'Minimal gastrocnemius-effekt.', setsReps:'3 set × 12–15 reps', restSeconds:75 },
+        { id:'bank-barbell-curl', category:'Biceps', name:'Skivstångscurl', english:'Barbell Bicep Curl', evidence:'★★★★☆', evidenceScore:4, evidenceText:'Standardövning i många hypertrofistudier med starkt samlat underlag.', settings:'Axelbrett underhandsgrepp, stång eller EZ-stång.', execution:'Håll armbågarna stilla intill sidorna och curla upp utan att gunga.', feeling:'Jämn pump över framsidan av överarmen.', primary:'Biceps brachii.', secondary:'Brachialis, underarmar.', setsReps:'3 set × 8–12 reps', restSeconds:75 },
+        { id:'bank-incline-curl', category:'Biceps', name:'Lutande hantelcurl', english:'Incline Dumbbell Curl', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Stöds av stretch-teori och mindre studier, resultaten jämfört med preacher curl är blandade.', settings:'Bänk i 45–60°, armarna hänger bakom kroppen.', execution:'Håll överarmarna nedåtpunkterande och curla upp kontrollerat till full extension.', feeling:'Djup stretch i biceps långa huvud i bottenläget.', primary:'Biceps, särskilt långa huvudet.', secondary:'Underarmar.', setsReps:'3 set × 10–12 reps', restSeconds:75 },
+        { id:'bank-hammer-curl', category:'Biceps', name:'Hammercurl', english:'Dumbbell Hammer Curl', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'God anatomisk och EMG-logik, saknar stora långtidsjämförelser.', settings:'Neutralt grepp med tummarna uppåt eller framåt.', execution:'Håll armbågarna intill kroppen och lyft hantlarna mot axlarna.', feeling:'Spänning på utsidan av överarmen och övre underarmen.', primary:'Brachialis och brachioradialis.', secondary:'Biceps och greppmuskulatur.', setsReps:'3 set × 10–12 reps', restSeconds:75 },
+        { id:'bank-overhead-triceps', category:'Triceps', name:'Overhead Triceps Extension i kabel', english:'Cable Overhead Extension', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'MRI-studie visar större tillväxt i långa huvudet än pushdown.', settings:'Ryggen mot maskinen, armbågar högt bredvid huvudet.', execution:'Sträck armarna helt och gå djupt bakom huvudet med kontrollerad rörelse.', feeling:'Djup stretch på baksidan av överarmen.', primary:'Triceps, särskilt långa huvudet.', secondary:'Bål som stabilisering.', setsReps:'3 set × 10–15 reps', restSeconds:75 },
+        { id:'bank-triceps-pushdown', category:'Triceps', name:'Triceps Pushdown i kabel', english:'Cable Triceps Pushdown', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Väl använd i interventionsstudier för laterala och mediala huvuden.', settings:'Högsta kabelfästet, armbågarna låsta vid sidorna.', execution:'Pressa ned till raka armar och släpp kontrollerat upp till cirka 90°.', feeling:'Skarp kontraktion över baksidan av överarmen.', primary:'Triceps laterala och mediala huvuden.', secondary:'Bål.', setsReps:'3 set × 10–15 reps', restSeconds:75 },
+        { id:'bank-dips', category:'Triceps', name:'Dips', english:'Parallel Bar Dips', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'Beprövad i praktiken men få kontrollerade hypertrofijämförelser.', settings:'Smalt grepp i dipsställning, upprätt överkropp.', execution:'Sänk till cirka 90° i armbågen och pressa upp till raka armar.', feeling:'Tungt tryck i baksida överarm.', primary:'Triceps.', secondary:'Nedre bröst, främre axlar.', setsReps:'3 set × 8–12 reps', restSeconds:105 },
+        { id:'bank-kabelcrunch', category:'Mage & Bål', name:'Kabelcrunches', english:'Kneeling Cable Crunch', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'Följer principen om progressiv överbelastning men saknar direkta långtidsstudier.', settings:'Knästående, högsta kabelfäste och rep vid tinningarna.', execution:'Lås höften stilla och rulla bröstkorgen mot bäckenet.', feeling:'Sammandragning i raka magmusklerna, inte höftböjarna.', primary:'Rectus abdominis.', secondary:'Sneda magmuskler.', setsReps:'3 set × 12–15 reps', restSeconds:60 },
+        { id:'bank-hanging-leg-raise', category:'Mage & Bål', name:'Hängande benlyft', english:'Hanging Leg Raise', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'EMG-stöd för mage och höftböjare, begränsad hypertrofidata.', settings:'Häng i räcke eller armbågsremmar utan sving.', execution:'Lyft benen och rulla bäckenet tydligt uppåt i toppen.', feeling:'Intensiv ansträngning i nedre magen.', primary:'Rectus abdominis, särskilt nedre delen.', secondary:'Höftböjare och grepp.', setsReps:'3 set × 10–15 reps', restSeconds:60 },
+        { id:'bank-deadlift', category:'Helkropp', name:'Marklyft', english:'Conventional Deadlift', evidence:'★★★★☆', evidenceScore:4, evidenceText:'Mycket stark evidens för styrka och hela bakre kedjan.', settings:'Stång på golvet, fötter höftbrett och grepp strax utanför benen.', execution:'Spänn latsen, ta ut glappet i stången och pressa golvet bort, skjut sedan fram höften.', feeling:'Maximal spänning i bakre kedjan och grepp.', primary:'Hamstrings, gluteus, ländrygg och övre rygg.', secondary:'Quads, bål och underarmar.', setsReps:'3–4 set × 3–6 reps', restSeconds:180 },
+        { id:'bank-kettlebell-swing', category:'Helkropp', name:'Kettlebell Swing', english:'Kettlebell Swing', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Välstuderad för explosivitet och höftstyrka, mindre ren hypertrofi än tung styrketräning.', settings:'Stående något bredare än axelbrett, kettlebell framför fötterna.', execution:'Fäll i höften, dra kulan bakåt och skjut höften framåt explosivt.', feeling:'Explosivt driv i rumpa och baksida lår.', primary:'Rumpa, hamstrings och bål.', secondary:'Ländrygg, axlar och grepp.', setsReps:'3–4 set × 15–20 reps', restSeconds:60 },
+        { id:'bank-thrusters', category:'Helkropp', name:'Thrusters', english:'Barbell / Dumbbell Thrusters', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'God arbetskapacitet men begränsad styrke- och tillväxtstimulus om flåset begränsar.', settings:'Frontläge vid axlarna, stång eller hantlar.', execution:'Gör en frontböj och använd uppresningskraften för att pressa vikten över huvudet.', feeling:'Total utmattning i ben, axlar och kondition.', primary:'Framsida lår, rumpa, axlar och triceps.', secondary:'Bål och övre rygg.', setsReps:'3 set × 8–12 reps', restSeconds:90 }
+      ];
+
       /**
        * Förifylld träningsrutin i exakt ordning (1–7 kärnövningar, 8–9 valfria)
        */
-      const ROUTINE = [
+      const BUILTIN_ROUTINE = [
         {
           id: 'pullups',
           order: 1,
@@ -1283,6 +1747,7 @@
           defaultReps: '8',
           restSeconds: 120,
           optional: false,
+          bankId: 'bank-pullups',
           tips: 'Dra ner armbågarna mot höfterna och håll nere skulderbladen i starten. Använd kroppsvikt (0 kg) eller lägg till extra vikt vid behov.'
         },
         {
@@ -1297,6 +1762,7 @@
           defaultReps: '14',
           restSeconds: 75,
           optional: false,
+          bankId: 'bank-reverse-pec-dec',
           tips: 'Skjut händerna långt utåt åt sidorna i en vid båge. Stanna precis innan skulderbladen kläms ihop så att trapezius kopplas bort.'
         },
         {
@@ -1311,6 +1777,7 @@
           defaultReps: '14',
           restSeconds: 75,
           optional: false,
+          bankId: 'bank-lateral-raise',
           tips: 'Sänk axlarna bort från öronen, lyft utåt mot väggarna (ca 20–30° framåt) och stanna i axelhöjd.'
         },
         {
@@ -1325,6 +1792,7 @@
           defaultReps: '11',
           restSeconds: 105,
           optional: false,
+          bankId: 'bank-chest-supported-row',
           tips: 'Låt skulderbladen glida isär i bottenläget och kläm ihop dem kontrollerat i toppen. Sitt kvar på samma station inför Kelso shrugs.'
         },
         {
@@ -1339,6 +1807,17 @@
           defaultReps: '14',
           restSeconds: 75,
           optional: false,
+          details: {
+            english: 'Scapular Retraction / Kelso Shrug',
+            evidence: '★★☆☆☆',
+            evidenceText: 'Romboid- och trapeziusaktivitet stöds av biomekanik och EMG, men saknar stora direktjämförande hypertrofistudier.',
+            settings: 'Bröststödd station eller lutande bänk. Armarna hålls nästan raka och skulderbladen dras bakåt/nedåt.',
+            execution: 'Håll skulderbladen isär i botten, dra dem rakt bakåt och lätt nedåt och pausa i toppen.',
+            feeling: 'Snäv klämkänsla högt mellan skulderbladen utan uppdragen höjd mot öronen.',
+            primary: 'Rhomboideus, mellersta trapezius.',
+            secondary: 'Bakre axel, övre trapezius.',
+            setsReps: '3 set × 12–15 reps'
+          },
           tips: 'Håll armarna raka och dra skulderbladen rakt bakåt och lätt nedåt – aldrig upp mot öronen. Pausa en sekund i toppläget.'
         },
         {
@@ -1353,6 +1832,7 @@
           defaultReps: '11',
           restSeconds: 105,
           optional: false,
+          bankId: 'bank-lat-pulldown',
           tips: 'Dra handtaget kontrollerat mot övre delen av bröstet och håll axlarna borta från öronen.'
         },
         {
@@ -1367,6 +1847,7 @@
           defaultReps: '11',
           restSeconds: 75,
           optional: false,
+          bankId: 'bank-barbell-curl',
           tips: 'Låt stången rulla kontrollerat ut mot fingertopparna i botten, slut handen först och curla sedan upp utan sving.'
         },
         {
@@ -1381,6 +1862,7 @@
           defaultReps: '14',
           restSeconds: 75,
           optional: true,
+          bankId: 'bank-reverse-pec-dec',
           tips: 'Ligg mot en 30–45° lutande bänk och lyft armarna ca 45–60° ut från kroppen med kontrollerat tempo.'
         },
         {
@@ -1395,19 +1877,351 @@
           defaultReps: '5',
           restSeconds: 150,
           optional: true,
+          bankId: 'bank-bench-press',
           tips: 'Kör gärna denna före bicepscurlen om du har tid, så att greppet är piggt. Pressa ner skulderbladen stabilt mot bänken.'
         }
       ];
 
       const KEY_DRAFT = 'op12_axel_drag_draft_v1';
       const KEY_HISTORY = 'op12_axel_drag_history_v1';
+      const KEY_CUSTOM_EXERCISES = 'op12_axel_drag_custom_exercises_v1';
+      const KEY_ROUTINES = 'op12_axel_drag_routines_v1';
+      const KEY_ACTIVE_ROUTINE = 'op12_axel_drag_active_routine_v1';
+      const KEY_UNKNOWN_FIELDS = 'op12_axel_drag_backup_unknown_fields_v1';
+      const KEY_VIEW_STATE = 'op12_axel_drag_view_state_v1';
+      const STORAGE_DB_NAME = 'op12-axel-drag-local';
+      const STORAGE_STORE_NAME = 'app-data';
+      const STORAGE_MIGRATION_KEY = '__legacy_localstorage_migrated__';
+      const STORAGE_KEYS = [
+        KEY_DRAFT,
+        KEY_HISTORY,
+        KEY_CUSTOM_EXERCISES,
+        KEY_ROUTINES,
+        KEY_ACTIVE_ROUTINE,
+        KEY_UNKNOWN_FIELDS,
+        KEY_VIEW_STATE
+      ];
+      const storageCache = new Map();
+      let storageDatabase = null;
+      let storageFallbackMessage = '';
 
+      function openStorageDatabase() {
+        return new Promise(function (resolve, reject) {
+          const request = window.indexedDB.open(STORAGE_DB_NAME, 1);
+          let settled = false;
+          request.onupgradeneeded = function () {
+            if (!request.result.objectStoreNames.contains(STORAGE_STORE_NAME)) {
+              request.result.createObjectStore(STORAGE_STORE_NAME);
+            }
+          };
+          request.onsuccess = function () {
+            if (settled) {
+              request.result.close();
+              return;
+            }
+            settled = true;
+            resolve(request.result);
+          };
+          request.onerror = function () {
+            if (settled) return;
+            settled = true;
+            reject(request.error || new Error('IndexedDB could not be opened.'));
+          };
+          request.onblocked = function () {
+            if (settled) return;
+            settled = true;
+            reject(new Error('IndexedDB upgrade is blocked by another app tab.'));
+          };
+        });
+      }
+
+      function readStorageDatabase(database) {
+        return new Promise(function (resolve, reject) {
+          const transaction = database.transaction(STORAGE_STORE_NAME, 'readonly');
+          const request = transaction.objectStore(STORAGE_STORE_NAME).openCursor();
+          request.onsuccess = function () {
+            const cursor = request.result;
+            if (!cursor) return;
+            storageCache.set(String(cursor.key), String(cursor.value));
+            cursor.continue();
+          };
+          request.onerror = function () {
+            reject(request.error || transaction.error || new Error('IndexedDB read failed.'));
+          };
+          transaction.oncomplete = resolve;
+          transaction.onabort = function () {
+            reject(transaction.error || new Error('IndexedDB read was aborted.'));
+          };
+        });
+      }
+
+      function writeStorageBatch(database, batch) {
+        return new Promise(function (resolve, reject) {
+          const transaction = database.transaction(STORAGE_STORE_NAME, 'readwrite');
+          const store = transaction.objectStore(STORAGE_STORE_NAME);
+          batch.forEach(function (value, key) {
+            if (value === null) store.delete(key);
+            else store.put(value, key);
+          });
+          transaction.oncomplete = resolve;
+          transaction.onabort = function () {
+            reject(transaction.error || new Error('IndexedDB write was aborted.'));
+          };
+          transaction.onerror = function () {
+            reject(transaction.error || new Error('IndexedDB write failed.'));
+          };
+          if (typeof transaction.commit === 'function') transaction.commit();
+        });
+      }
+
+      function readLegacyLocalStorage(keys) {
+        keys.forEach(function (key) {
+          if (storageCache.has(key)) return;
+          try {
+            const value = window.localStorage.getItem(key);
+            if (value !== null) storageCache.set(key, value);
+          } catch (error) {
+            console.error('Could not read legacy local workout data.', error);
+          }
+        });
+      }
+
+      function writeLegacyLocalStorageBatch(batch) {
+        let failed = false;
+        batch.forEach(function (value, key) {
+          try {
+            if (value === null) window.localStorage.removeItem(key);
+            else window.localStorage.setItem(key, value);
+          } catch (error) {
+            failed = true;
+            console.error('Could not save workout data to local storage fallback.', error);
+          }
+        });
+        return failed;
+      }
+
+      function reportStorageWriteFailure(error, batch) {
+        console.error('Could not save workout data to IndexedDB; trying local storage fallback.', error);
+        const fallbackFailed = writeLegacyLocalStorageBatch(batch);
+        if (typeof showToast === 'function') {
+          showToast(fallbackFailed
+            ? 'Kunde inte spara lokala data. Kontrollera lagringsutrymmet.'
+            : 'IndexedDB kunde inte spara; data sparades i webbläsarens reservlagring.');
+        }
+      }
+
+      const storageWriteQueue = window.createStorageWriteQueue(function (batch) {
+        if (!storageDatabase) {
+          const failed = writeLegacyLocalStorageBatch(batch);
+          if (failed) throw new Error('Local storage fallback write failed.');
+          return Promise.resolve();
+        }
+        return writeStorageBatch(storageDatabase, batch);
+      }, function (error, batch) {
+        if (storageDatabase) {
+          reportStorageWriteFailure(error, batch);
+        } else {
+          console.error('Could not save workout data to local storage fallback.', error);
+          const fallbackFailed = writeLegacyLocalStorageBatch(batch);
+          if (typeof showToast === 'function') {
+            showToast(fallbackFailed
+              ? 'Kunde inte spara lokala data. Kontrollera lagringsutrymmet.'
+              : 'Data sparades i webbläsarens reservlagring.');
+          }
+        }
+      });
+
+      async function initializeAppStorage(keys) {
+        try {
+          if (!window.indexedDB) throw new Error('IndexedDB is unavailable.');
+          storageDatabase = await openStorageDatabase();
+          storageDatabase.onversionchange = function () {
+            storageDatabase.close();
+            storageDatabase = null;
+          };
+          await readStorageDatabase(storageDatabase);
+          if (!storageCache.has(STORAGE_MIGRATION_KEY)) {
+            readLegacyLocalStorage(keys);
+            storageCache.set(STORAGE_MIGRATION_KEY, '1');
+            await writeStorageBatch(storageDatabase, new Map(storageCache));
+          }
+        } catch (error) {
+          if (storageDatabase) storageDatabase.close();
+          storageDatabase = null;
+          storageFallbackMessage = 'IndexedDB är inte tillgängligt; webbläsarens lokala lagring används.';
+          console.error('IndexedDB initialization failed; using local storage fallback.', error);
+          readLegacyLocalStorage(keys);
+        }
+
+        return {
+          getItem: function (key) {
+            return storageCache.has(key) ? storageCache.get(key) : null;
+          },
+          setItem: function (key, value) {
+            const serialized = String(value);
+            storageCache.set(key, serialized);
+            storageWriteQueue.enqueue(key, serialized);
+          },
+          removeItem: function (key) {
+            storageCache.delete(key);
+            storageWriteQueue.enqueue(key, null);
+          },
+          flush: function () { return storageWriteQueue.flush(); }
+        };
+      }
+
+      const appStorage = await initializeAppStorage(STORAGE_KEYS);
+
+      function loadViewState() {
+        try {
+          const raw = appStorage.getItem(KEY_VIEW_STATE);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (!parsed || typeof parsed !== 'object') return { tab: 'workout', scrollY: 0 };
+          return {
+            tab: parsed.tab === 'history' ? 'history' : 'workout',
+            scrollY: Number.isFinite(parsed.scrollY) ? Math.max(0, Math.round(parsed.scrollY)) : 0
+          };
+        } catch (error) {
+          console.error('Kunde inte läsa sparat visningsläge.', error);
+          return { tab: 'workout', scrollY: 0 };
+        }
+      }
+
+      const initialViewState = loadViewState();
+      let activeTabName = initialViewState.tab;
+      let viewSaveTimerId = null;
+      let sessionClockIntervalId = null;
+
+      let customExercises = loadCustomExercises();
+      let routines = loadRoutines();
+      let activeRoutineId = loadActiveRoutineId();
+      let ROUTINE = getRoutineExerciseList();
       let historyList = loadHistory();
       let draftState = loadDraft();
       let expandedTips = {};
       let expandedHistory = {};
       let modalConfirmCallback = null;
+      const modalOpeners = new Map();
+      let pendingBackupImport = null;
+      let backupImportTrigger = null;
       let toastTimerId = null;
+      let importedUnknownFields = loadImportedUnknownFields();
+
+      function getTopModal() {
+        const visible = Array.from(document.querySelectorAll('.modal-overlay')).filter(function (overlay) {
+          return !overlay.classList.contains('hidden');
+        });
+        return visible.length ? visible[visible.length - 1] : null;
+      }
+
+      function updateModalAccessibility() {
+        const topModal = getTopModal();
+        const appRoot = document.querySelector('.app-container');
+        if (appRoot) {
+          Array.from(appRoot.children).forEach(function (child) {
+            child.inert = !!topModal && child !== topModal;
+          });
+        }
+        Array.from(document.querySelectorAll('.modal-overlay')).forEach(function (overlay) {
+          const isTop = overlay === topModal;
+          overlay.setAttribute('aria-hidden', isTop ? 'false' : 'true');
+          overlay.inert = !!topModal && !isTop;
+        });
+      }
+
+      function modalFocusableElements(overlay) {
+        return Array.from(overlay.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(function (element) {
+          return !element.closest('.hidden') && !element.closest('[inert]') && element.getAttribute('aria-hidden') !== 'true';
+        });
+      }
+
+      function focusModalEntry(overlay, preferredTarget) {
+        const focusables = modalFocusableElements(overlay);
+        const target = preferredTarget && !preferredTarget.disabled && !preferredTarget.closest('.hidden')
+          ? preferredTarget
+          : (focusables[0] || overlay.querySelector('[tabindex="-1"]') || overlay);
+        target.focus({ preventScroll: true });
+      }
+
+      function openManagedModal(overlay, preferredTarget, returnFocusTarget) {
+        if (overlay.classList.contains('hidden')) {
+          modalOpeners.set(overlay, returnFocusTarget || document.activeElement);
+        }
+        overlay.classList.remove('hidden');
+        updateModalAccessibility();
+        focusModalEntry(overlay, preferredTarget);
+      }
+
+      function closeManagedModal(overlay) {
+        const returnTarget = modalOpeners.get(overlay);
+        modalOpeners.delete(overlay);
+        overlay.classList.add('hidden');
+        updateModalAccessibility();
+        const topModal = getTopModal();
+        if (topModal) {
+          if (returnTarget && returnTarget.isConnected && !returnTarget.closest('[inert]') && !returnTarget.closest('.hidden')) {
+            returnTarget.focus({ preventScroll: true });
+          } else {
+            focusModalEntry(topModal);
+          }
+        } else if (returnTarget && returnTarget.isConnected && !returnTarget.closest('.hidden')) {
+          returnTarget.focus({ preventScroll: true });
+        }
+      }
+
+      function closeTopModal(overlay) {
+        switch (overlay.id) {
+          case 'modal-overlay':
+            closeConfirmModal();
+            break;
+          case 'routine-name-modal-overlay':
+            closeRoutineNameModal();
+            break;
+          case 'exercise-bank-modal-overlay':
+            closeExerciseBank();
+            break;
+          case 'exercise-detail-modal-overlay':
+            closeExerciseDetail();
+            break;
+          case 'custom-exercise-modal-overlay':
+            closeCustomExerciseModal();
+            break;
+          case 'backup-preview-modal-overlay':
+            closeBackupPreviewModal();
+            break;
+          default:
+            closeManagedModal(overlay);
+        }
+      }
+
+      document.addEventListener('keydown', function (event) {
+        const topModal = getTopModal();
+        if (!topModal) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeTopModal(topModal);
+          return;
+        }
+        if (event.key !== 'Tab') return;
+
+        const focusables = modalFocusableElements(topModal);
+        if (focusables.length === 0) {
+          event.preventDefault();
+          focusModalEntry(topModal);
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !topModal.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !topModal.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }, true);
 
       // Ljud & Haptik
       let audioCtx = null;
@@ -1519,9 +2333,534 @@
       /**
        * LocalStorage-hantering med try/catch-skydd
        */
+      function sanitizeCustomExercises(parsed) {
+        if (!Array.isArray(parsed)) return [];
+        const usedIds = {};
+        return parsed.slice(0, 50).map(function (item, index) {
+          if (!item || typeof item !== 'object') return null;
+          const name = String(item.name || '').trim().slice(0, 80);
+          const focus = String(item.focus || '').trim().slice(0, 80);
+          if (!name || !focus) return null;
+          let idPart = String(item.id || ('exercise_' + index)).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
+          if (!idPart) idPart = 'exercise_' + index;
+          let id = idPart.indexOf('custom_') === 0 ? idPart : 'custom_' + idPart;
+          const baseId = id;
+          let duplicateSuffix = 1;
+          while (usedIds[id]) {
+            id = baseId + '_copy_' + duplicateSuffix;
+            duplicateSuffix += 1;
+          }
+          usedIds[id] = true;
+          const defaultSets = Math.min(12, Math.max(1, Number(item.defaultSets) || 3));
+          const defaultReps = Math.min(100, Math.max(1, Number(item.defaultReps) || 10));
+          const parsedRestSeconds = Number(item.restSeconds);
+          const restSeconds = Number.isFinite(parsedRestSeconds)
+            ? Math.min(3600, Math.max(0, parsedRestSeconds))
+            : 75;
+          const knownExerciseFields = ['id','name','focus','defaultSets','defaultReps','restSeconds','optional','bankId','order','goal','custom','priority','badgeStyle','tips'];
+          const unknownFields = item.unknownFields && typeof item.unknownFields === 'object'
+            ? JSON.parse(JSON.stringify(item.unknownFields))
+            : {};
+          Object.keys(item).forEach(function (key) {
+            if (knownExerciseFields.indexOf(key) === -1) unknownFields[key] = item[key];
+          });
+          return {
+            id: id,
+            order: 100 + index,
+            name: name,
+            focus: focus,
+            priority: false,
+            badgeStyle: 'badge-amber',
+            goal: defaultSets + ' × ' + defaultReps,
+            defaultSets: defaultSets,
+            defaultReps: String(defaultReps),
+            restSeconds: restSeconds,
+            optional: item.optional === true,
+            tips: 'Egen övning – använd kontrollerad teknik som passar din träning.',
+            custom: true,
+            bankId: typeof item.bankId === 'string' ? item.bankId : '',
+            unknownFields: unknownFields
+          };
+        }).filter(function (item) { return item !== null; });
+      }
+
+      function loadCustomExercises() {
+        try {
+          const raw = appStorage.getItem(KEY_CUSTOM_EXERCISES);
+          return raw ? sanitizeCustomExercises(JSON.parse(raw)) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveCustomExercises() {
+        try {
+          appStorage.setItem(KEY_CUSTOM_EXERCISES, JSON.stringify(customExercises));
+          return true;
+        } catch (e) {
+          showToast('Kunde inte spara egna övningar i lagringen.');
+          return false;
+        }
+      }
+
+      function loadImportedUnknownFields() {
+        try {
+          const raw = appStorage.getItem(KEY_UNKNOWN_FIELDS);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { top: {}, data: {} };
+          return {
+            top: parsed.top && typeof parsed.top === 'object' ? parsed.top : {},
+            data: parsed.data && typeof parsed.data === 'object' ? parsed.data : {}
+          };
+        } catch (e) {
+          return { top: {}, data: {} };
+        }
+      }
+
+      function saveImportedUnknownFields() {
+        try {
+          appStorage.setItem(KEY_UNKNOWN_FIELDS, JSON.stringify(importedUnknownFields));
+        } catch (e) {
+          showToast('Kunde inte spara okända backupfält i webbläsaren.');
+        }
+      }
+
+      function createCustomExerciseId() {
+        let id;
+        do {
+          id = 'custom_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        } while (customExercises.some(function (item) { return item.id === id; }));
+        return id;
+      }
+
+      function hasCustomExerciseName(name) {
+        const normalizedName = name.trim().toLocaleLowerCase('sv-SE');
+        return customExercises.some(function (item) {
+          return item.name.trim().toLocaleLowerCase('sv-SE') === normalizedName;
+        });
+      }
+
+      function refreshRoutine() {
+        ROUTINE = getRoutineExerciseList();
+      }
+
+      function sanitizeRoutines(parsed) {
+        if (!Array.isArray(parsed)) return null;
+        const usedIds = {};
+        const result = parsed.slice(0, 100).map(function (item, index) {
+          if (!item || typeof item !== 'object') return null;
+          const exerciseIds = Array.isArray(item.exerciseIds)
+            ? item.exerciseIds.filter(function (id) { return typeof id === 'string'; })
+            : [];
+          const knownRoutineFields = ['id','name','exerciseIds','overrides','draft','unknownFields'];
+          const unknownFields = item.unknownFields && typeof item.unknownFields === 'object'
+            ? JSON.parse(JSON.stringify(item.unknownFields))
+            : {};
+          Object.keys(item).forEach(function (key) {
+            if (knownRoutineFields.indexOf(key) === -1) unknownFields[key] = item[key];
+          });
+          const baseId = String(item.id || ('routine_' + (index + 1))).trim().slice(0, 80) || ('routine_' + (index + 1));
+          let id = baseId;
+          let duplicateSuffix = 1;
+          while (usedIds[id]) {
+            id = baseId + '_' + duplicateSuffix;
+            duplicateSuffix += 1;
+          }
+          usedIds[id] = true;
+          return {
+            id: id,
+            name: String(item.name || '').trim().slice(0, 60) || ('Träningsupplägg ' + (index + 1)),
+            exerciseIds: exerciseIds.filter(function (exerciseId, exerciseIndex) {
+              return exerciseIds.indexOf(exerciseId) === exerciseIndex;
+            }),
+            overrides: item.overrides && typeof item.overrides === 'object' ? item.overrides : {},
+            draft: item.draft && typeof item.draft === 'object' ? item.draft : null,
+            unknownFields: unknownFields
+          };
+        }).filter(function (item) { return item !== null; });
+        return result.length > 0 ? result : null;
+      }
+
+      function createDefaultRoutine() {
+        const exerciseIds = BUILTIN_ROUTINE.map(function (item) { return item.id; });
+        customExercises.forEach(function (item) { exerciseIds.push(item.id); });
+        return {
+          id: 'routine_axel_drag',
+          name: 'Axel- & Dragpass',
+          exerciseIds: exerciseIds,
+          overrides: {},
+          draft: null,
+          unknownFields: {}
+        };
+      }
+
+      function loadRoutines() {
+        try {
+          const raw = appStorage.getItem(KEY_ROUTINES);
+          const parsed = raw ? sanitizeRoutines(JSON.parse(raw)) : null;
+          return parsed || [createDefaultRoutine()];
+        } catch (e) {
+          return [createDefaultRoutine()];
+        }
+      }
+
+      function saveRoutines() {
+        try {
+          appStorage.setItem(KEY_ROUTINES, JSON.stringify(routines));
+        } catch (e) {
+          showToast('Kunde inte spara träningsuppläggen.');
+        }
+      }
+
+      function loadActiveRoutineId() {
+        try {
+          const saved = appStorage.getItem(KEY_ACTIVE_ROUTINE);
+          if (saved && routines.some(function (item) { return item.id === saved; })) return saved;
+        } catch (e) {}
+        return routines[0].id;
+      }
+
+      function saveActiveRoutineId() {
+        try {
+          appStorage.setItem(KEY_ACTIVE_ROUTINE, activeRoutineId);
+        } catch (e) {
+          console.error('Kunde inte spara valt träningsupplägg.', e);
+          showToast('Kunde inte spara valt träningsupplägg lokalt.');
+        }
+      }
+
+      function getActiveRoutine() {
+        return routines.find(function (item) { return item.id === activeRoutineId; }) || routines[0];
+      }
+
+      function createRoutineId() {
+        let id;
+        do {
+          id = 'routine_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        } while (routines.some(function (item) { return item.id === id; }));
+        return id;
+      }
+
+      function getRoutineExerciseList() {
+        const routine = getActiveRoutine();
+        if (!routine) return BUILTIN_ROUTINE.concat(customExercises);
+        const available = BUILTIN_ROUTINE.concat(customExercises);
+        const exerciseIds = Array.isArray(routine.exerciseIds) ? routine.exerciseIds : [];
+        const overrides = routine.overrides || {};
+        return exerciseIds.map(function (exerciseId) {
+          const source = available.find(function (item) { return item.id === exerciseId; });
+          if (!source) return null;
+          const clone = Object.assign({}, source);
+          const override = overrides[exerciseId];
+          if (override && typeof override === 'object') {
+            ['name', 'focus', 'goal', 'defaultSets', 'defaultReps', 'restSeconds', 'optional'].forEach(function (field) {
+              if (!Object.prototype.hasOwnProperty.call(override, field)) return;
+              if (field === 'restSeconds') {
+                const restSeconds = Number(override[field]);
+                if (Number.isFinite(restSeconds) && restSeconds >= 0 && restSeconds <= 3600) {
+                  clone[field] = restSeconds;
+                }
+                return;
+              }
+              clone[field] = override[field];
+            });
+          }
+          return clone;
+        }).filter(function (item) { return item !== null; }).map(function (item, index) {
+          item.order = index + 1;
+          return item;
+        });
+      }
+
+      function renderRoutineSelect() {
+        const select = document.getElementById('routine-select');
+        if (!select) return;
+        select.innerHTML = routines.map(function (routine) {
+          return '<option value="' + escapeHtml(routine.id) + '">' + escapeHtml(routine.name) + '</option>';
+        }).join('');
+        select.value = activeRoutineId;
+      }
+
+      let routineNameMode = 'create';
+
+      function openRoutineNameModal(mode) {
+        routineNameMode = mode;
+        const routine = getActiveRoutine();
+        document.getElementById('routine-name-heading').textContent =
+          mode === 'rename' ? 'Byt namn på upplägg' : 'Nytt träningsupplägg';
+        document.getElementById('routine-name-input').value =
+          mode === 'rename' && routine ? routine.name : '';
+        openManagedModal(
+          document.getElementById('routine-name-modal-overlay'),
+          document.getElementById('routine-name-input')
+        );
+      }
+
+      function closeRoutineNameModal() {
+        closeManagedModal(document.getElementById('routine-name-modal-overlay'));
+      }
+
+      function switchActiveRoutine(routineId) {
+        if (!routines.some(function (item) { return item.id === routineId; })) return;
+        appStorage.flush();
+        activeRoutineId = routineId;
+        saveActiveRoutineId();
+        refreshRoutine();
+        const routine = getActiveRoutine();
+        draftState = normalizeDraft(routine && routine.draft ? routine.draft : buildFreshDraft(true));
+        saveDraft();
+        renderRoutineSelect();
+        renderWorkoutPanel();
+        showToast('Träningsupplägg valt.');
+      }
+
+      function getExerciseDetail(exercise) {
+        if (!exercise) return null;
+        if (exercise.category && exercise.evidenceText) {
+          return {
+            name: exercise.name,
+            english: exercise.english || '',
+            evidence: exercise.evidence || '★★☆☆☆',
+            evidenceText: exercise.evidenceText || '',
+            settings: exercise.settings || '',
+            execution: exercise.execution || '',
+            feeling: exercise.feeling || '',
+            primary: exercise.primary || '',
+            secondary: exercise.secondary || '',
+            setsReps: exercise.setsReps || '',
+            restSeconds: exercise.restSeconds
+          };
+        }
+        if (exercise.details) {
+          return {
+            name: exercise.name,
+            english: exercise.details.english || '',
+            evidence: exercise.details.evidence || '★★☆☆☆',
+            evidenceText: exercise.details.evidenceText || '',
+            settings: exercise.details.settings || '',
+            execution: exercise.details.execution || '',
+            feeling: exercise.details.feeling || '',
+            primary: exercise.details.primary || exercise.focus || '',
+            secondary: exercise.details.secondary || '',
+            setsReps: exercise.details.setsReps || exercise.goal || '',
+            restSeconds: exercise.restSeconds
+          };
+        }
+        const bankItem = exercise.bankId
+          ? EXERCISE_BANK.find(function (item) { return item.id === exercise.bankId; })
+          : null;
+        if (bankItem) {
+          return {
+            name: bankItem.name,
+            english: bankItem.english,
+            evidence: bankItem.evidence,
+            evidenceText: bankItem.evidenceText,
+            settings: bankItem.settings,
+            execution: bankItem.execution,
+            feeling: bankItem.feeling,
+            primary: bankItem.primary,
+            secondary: bankItem.secondary,
+            setsReps: bankItem.setsReps,
+            restSeconds: bankItem.restSeconds
+          };
+        }
+        return {
+          name: exercise.name,
+          english: '',
+          evidence: '★★★☆☆',
+          evidenceText: 'Grundläggande övningsdata. Full evidensgranskning saknas för denna egen eller variantövning.',
+          settings: 'Anpassa inställningar till din utrustning och rörelsefrihet.',
+          execution: exercise.tips || 'Utför övningen kontrollerat genom hela rörelsebanan.',
+          feeling: 'Kontrollera muskelkänsla och teknik under hela setet.',
+          primary: exercise.focus || 'Ej specificerat',
+          secondary: '',
+          setsReps: exercise.goal || (exercise.defaultSets + ' set × ' + exercise.defaultReps + ' reps'),
+          restSeconds: exercise.restSeconds
+        };
+      }
+
+      let detailAddBankExercise = null;
+
+      function openExerciseDetail(exercise, allowAddFromBank) {
+        const detail = getExerciseDetail(exercise);
+        if (!detail) return;
+        detailAddBankExercise = allowAddFromBank ? exercise : null;
+        document.getElementById('exercise-detail-name').textContent = detail.name;
+        document.getElementById('exercise-detail-english').textContent =
+          (detail.english ? detail.english + ' · ' : '') + detail.evidence;
+        document.getElementById('exercise-detail-content').innerHTML =
+          '<div class="detail-section"><h4>Vetenskaplig evidens</h4><p>' + escapeHtml(detail.evidenceText) + '</p></div>' +
+          '<div class="detail-section"><h4>Inställningar &amp; riktning</h4><p>' + escapeHtml(detail.settings) + '</p></div>' +
+          '<div class="detail-section"><h4>Utförande &amp; känsla</h4><p><strong>Utförande:</strong> ' + escapeHtml(detail.execution) + '\n<strong>Känsla:</strong> ' + escapeHtml(detail.feeling) + '</p></div>' +
+          '<div class="detail-section"><h4>Primära muskler</h4><p>' + escapeHtml(detail.primary) + '</p></div>' +
+          '<div class="detail-section"><h4>Sekundära muskler</h4><p>' + escapeHtml(detail.secondary || 'Inga angivna sekundära muskler.') + '</p></div>' +
+          '<div class="detail-section"><h4>Set &amp; reps</h4><p>' + escapeHtml(detail.setsReps) + ' · Vila: ' + escapeHtml(formatRestHuman(detail.restSeconds || 75)) + '</p></div>';
+        const addBtn = document.getElementById('exercise-detail-add-btn');
+        addBtn.classList.toggle('hidden', !allowAddFromBank);
+        openManagedModal(
+          document.getElementById('exercise-detail-modal-overlay'),
+          document.getElementById('exercise-detail-name')
+        );
+      }
+
+      function closeExerciseDetail() {
+        closeManagedModal(document.getElementById('exercise-detail-modal-overlay'));
+        detailAddBankExercise = null;
+      }
+
+      function renderExerciseBank() {
+        const search = document.getElementById('exercise-bank-search').value.trim().toLowerCase();
+        const category = document.getElementById('exercise-bank-category').value;
+        const bankItems = EXERCISE_BANK.concat(customExercises.map(function (exercise) {
+          return {
+            id: exercise.id,
+            category: exercise.focus || 'Egna övningar',
+            name: exercise.name,
+            english: '',
+            evidence: 'Egen',
+            primary: exercise.focus || '',
+            secondary: '',
+            setsReps: exercise.defaultSets + ' set × ' + exercise.defaultReps + ' reps',
+            custom: true
+          };
+        }));
+        const filtered = bankItems.filter(function (item) {
+          const matchesCategory = !category || item.category === category;
+          const haystack = [item.name, item.english || '', item.category, item.primary || '', item.secondary || ''].join(' ').toLowerCase();
+          return matchesCategory && (!search || haystack.includes(search));
+        });
+        const list = document.getElementById('exercise-bank-list');
+        list.innerHTML = filtered.map(function (item) {
+          return (
+            '<button type="button" class="bank-item" data-bank-id="' + escapeHtml(item.id) + '">' +
+              '<span class="bank-item-name">' + escapeHtml(item.name) + '</span>' +
+              '<span class="bank-item-meta">' +
+                '<span>' + escapeHtml(item.category) + '</span>' +
+                '<span class="evidence-stars">' + escapeHtml(item.evidence) + '</span>' +
+                '<span>' + escapeHtml(item.setsReps) + '</span>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('') || '<div class="optional-inactive-card">Inga övningar matchar sökningen.</div>';
+        list.scrollTop = 0;
+      }
+
+      function openExerciseBank() {
+        const categorySelect = document.getElementById('exercise-bank-category');
+        if (categorySelect.options.length === 1) {
+          const categories = [];
+          EXERCISE_BANK.concat(customExercises).forEach(function (item) {
+            const itemCategory = item.category || item.focus || 'Egna övningar';
+            if (!categories.includes(itemCategory)) categories.push(itemCategory);
+          });
+          categories.forEach(function (category) {
+            const option = document.createElement('option');
+            option.value = category;
+            option.textContent = category;
+            categorySelect.appendChild(option);
+          });
+        }
+        document.getElementById('exercise-bank-search').value = '';
+        categorySelect.value = '';
+        renderExerciseBank();
+        openManagedModal(
+          document.getElementById('exercise-bank-modal-overlay'),
+          document.getElementById('exercise-bank-heading')
+        );
+      }
+
+      function closeExerciseBank() {
+        closeManagedModal(document.getElementById('exercise-bank-modal-overlay'));
+      }
+
+      function addExistingExerciseToWorkout(exercise) {
+        const activeRoutine = getActiveRoutine();
+        if (!activeRoutine) return;
+        if (activeRoutine.exerciseIds.indexOf(exercise.id) !== -1) {
+          showToast('Övningen finns redan i det här upplägget.');
+          closeExerciseDetail();
+          closeExerciseBank();
+          return;
+        }
+        activeRoutine.exerciseIds.push(exercise.id);
+        saveRoutines();
+        refreshRoutine();
+        if (!draftState.exercises[exercise.id]) {
+          draftState.exercises[exercise.id] = buildFreshDraft(true).exercises[exercise.id];
+        }
+        saveDraft();
+        closeExerciseDetail();
+        closeExerciseBank();
+        renderWorkoutPanel();
+        showToast('Övning tillagd i upplägget.');
+      }
+
+      function addBankExerciseToWorkout(bankItem) {
+        if (!bankItem) return;
+        const normalizedName = bankItem.name.trim().toLocaleLowerCase('sv-SE');
+        const existingCustom = customExercises.find(function (item) {
+          return item.id === bankItem.id || item.bankId === bankItem.id ||
+            item.name.trim().toLocaleLowerCase('sv-SE') === normalizedName;
+        });
+        if (existingCustom) {
+          addExistingExerciseToWorkout(existingCustom);
+          return;
+        }
+        const existingBuiltin = BUILTIN_ROUTINE.find(function (item) {
+          return item.name.trim().toLocaleLowerCase('sv-SE') === normalizedName;
+        });
+        if (existingBuiltin) {
+          addExistingExerciseToWorkout(existingBuiltin);
+          return;
+        }
+        if (customExercises.length >= 50) {
+          showToast('Högst 50 egna övningar kan sparas.');
+          return;
+        }
+        const repMatch = String(bankItem.setsReps).match(/×\s*(\d+)/);
+        const setMatch = String(bankItem.setsReps).match(/(\d+)(?:–(\d+))?\s*set/);
+        const defaultReps = repMatch ? Number(repMatch[1]) : 10;
+        const defaultSets = setMatch ? Number(setMatch[1]) : 3;
+        const id = createCustomExerciseId();
+        const exercise = {
+          id: id,
+          order: 100 + customExercises.length,
+          name: bankItem.name,
+          focus: bankItem.category,
+          priority: false,
+          badgeStyle: 'badge-amber',
+          goal: defaultSets + ' × ' + defaultReps,
+          defaultSets: defaultSets,
+          defaultReps: String(defaultReps),
+          restSeconds: bankItem.restSeconds,
+          optional: false,
+          tips: bankItem.execution,
+          custom: true,
+          bankId: bankItem.id
+        };
+        customExercises.push(exercise);
+        if (!saveCustomExercises()) {
+          customExercises.pop();
+          return;
+        }
+        const activeRoutine = getActiveRoutine();
+        if (activeRoutine && activeRoutine.exerciseIds.indexOf(id) === -1) {
+          activeRoutine.exerciseIds.push(id);
+          saveRoutines();
+        }
+        refreshRoutine();
+        const fresh = buildFreshDraft(true);
+        draftState.exercises[id] = fresh.exercises[id];
+        saveDraft();
+        closeExerciseDetail();
+        closeExerciseBank();
+        renderWorkoutPanel();
+        showToast('Övningen tillagd i dagens pass.');
+      }
+
       function loadHistory() {
         try {
-          const raw = localStorage.getItem(KEY_HISTORY);
+          const raw = appStorage.getItem(KEY_HISTORY);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
@@ -1532,7 +2871,7 @@
 
       function saveHistory() {
         try {
-          localStorage.setItem(KEY_HISTORY, JSON.stringify(historyList));
+          appStorage.setItem(KEY_HISTORY, JSON.stringify(historyList));
         } catch (e) {
           showToast('Kunde inte spara historik i lagringen.');
         }
@@ -1588,33 +2927,79 @@
         };
       }
 
-      function loadDraft() {
-        try {
-          const raw = localStorage.getItem(KEY_DRAFT);
-          if (!raw) return buildFreshDraft(true);
-          const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object' || !parsed.exercises) {
-            return buildFreshDraft(true);
-          }
-          const fallback = buildFreshDraft(true);
-          ROUTINE.forEach(function (ex) {
-            const item = parsed.exercises[ex.id];
-            if (!item || !Array.isArray(item.sets) || item.sets.length === 0) {
-              parsed.exercises[ex.id] = fallback.exercises[ex.id];
-            }
-          });
-          return parsed;
-        } catch (e) {
-          return buildFreshDraft(true);
+      function normalizeDraft(parsed) {
+        const fallback = buildFreshDraft(true);
+        if (!parsed || typeof parsed !== 'object' || !parsed.exercises ||
+            typeof parsed.exercises !== 'object' || Array.isArray(parsed.exercises)) {
+          return fallback;
         }
+
+        const exercises = {};
+        ROUTINE.forEach(function (ex) {
+          const item = parsed.exercises[ex.id];
+          if (!item || typeof item !== 'object' || !Array.isArray(item.sets) || item.sets.length === 0) {
+            exercises[ex.id] = fallback.exercises[ex.id];
+            return;
+          }
+          exercises[ex.id] = {
+            included: typeof item.included === 'boolean' ? item.included : fallback.exercises[ex.id].included,
+            prefilled: item.prefilled === true,
+            sets: item.sets.map(function (set) {
+              return {
+                weight: set && set.weight !== undefined ? formatDisplayWeight(set.weight) : '',
+                reps: set && set.reps !== undefined ? String(set.reps) : ex.defaultReps,
+                done: !!(set && set.done)
+              };
+            })
+          };
+        });
+
+        return {
+          sessionStartedAt: Number.isFinite(parsed.sessionStartedAt) ? parsed.sessionStartedAt : null,
+          exercises: exercises
+        };
+      }
+
+      function loadDraft() {
+        const routine = getActiveRoutine();
+        let parsed = routine && routine.draft ? routine.draft : null;
+        try {
+          if (!parsed) {
+            const raw = appStorage.getItem(KEY_DRAFT);
+            parsed = raw ? JSON.parse(raw) : null;
+          }
+        } catch (e) {
+          parsed = null;
+        }
+        const normalized = normalizeDraft(parsed);
+        if (routine) {
+          routine.draft = normalized;
+          saveRoutines();
+        }
+        return normalized;
       }
 
       function saveDraft() {
         try {
-          localStorage.setItem(KEY_DRAFT, JSON.stringify(draftState));
-        } catch (e) {
-          // Ignorera lagringskvotsfel tyst
+          appStorage.setItem(KEY_DRAFT, JSON.stringify(draftState));
+          const routine = getActiveRoutine();
+          if (routine) {
+            routine.draft = draftState;
+            saveRoutines();
+          }
+        } catch (error) {
+          console.error('Kunde inte spara träningsutkastet.', error);
+          showToast('Kunde inte spara träningspasset lokalt.');
         }
+      }
+
+      function flushAppState() {
+        if (viewSaveTimerId !== null) {
+          window.clearTimeout(viewSaveTimerId);
+          viewSaveTimerId = null;
+        }
+        saveViewState();
+        return appStorage.flush();
       }
 
       function ensureSessionTimerStarted() {
@@ -1622,6 +3007,7 @@
           draftState.sessionStartedAt = Date.now();
           saveDraft();
         }
+        startSessionClock();
       }
 
       /**
@@ -1631,12 +3017,22 @@
         const el = document.getElementById('elapsed-timer');
         if (!draftState.sessionStartedAt) {
           el.textContent = '00:00';
+          if (sessionClockIntervalId !== null) {
+            window.clearInterval(sessionClockIntervalId);
+            sessionClockIntervalId = null;
+          }
           return;
         }
         const diffSec = Math.max(0, Math.floor((Date.now() - draftState.sessionStartedAt) / 1000));
         el.textContent = formatElapsedMMSS(diffSec);
       }
-      setInterval(updateElapsedSessionClock, 1000);
+
+      function startSessionClock() {
+        updateElapsedSessionClock();
+        if (sessionClockIntervalId === null) {
+          sessionClockIntervalId = window.setInterval(updateElapsedSessionClock, 1000);
+        }
+      }
 
       /**
        * Bakgrundssäker Wall-Clock Vilotimer (överlever låst skärm på OxygenOS)
@@ -1651,7 +3047,17 @@
       };
       let restTickId = null;
 
+      function startRestTimerTicks() {
+        if (restTickId !== null || !restTimer.active || restTimer.paused ||
+            document.visibilityState !== 'visible') return;
+        restTickId = window.setInterval(syncRestTimerDisplay, 1000);
+      }
+
       function startRestTimer(durationSeconds, exerciseName) {
+        if (durationSeconds <= 0) {
+          stopRestTimer();
+          return;
+        }
         unlockAudio();
         if (restTickId) {
           clearInterval(restTickId);
@@ -1668,7 +3074,7 @@
         document.getElementById('rest-timer-wrap').classList.remove('hidden');
         syncRestTimerDisplay();
 
-        restTickId = setInterval(syncRestTimerDisplay, 250);
+        startRestTimerTicks();
       }
 
       function getRestRemainingMs() {
@@ -1689,7 +3095,7 @@
 
         const totalMs = Math.max(1000, restTimer.totalSeconds * 1000);
         const pct = Math.max(0, Math.min(100, (remMs / totalMs) * 100));
-        document.getElementById('rest-progress-fill').style.width = pct + '%';
+        document.getElementById('rest-progress-fill').style.transform = 'scaleX(' + (pct / 100) + ')';
         document.getElementById('rest-pause-btn').textContent = restTimer.paused ? 'Fortsätt' : 'Pausa';
 
         if (!restTimer.paused && remMs <= 0) {
@@ -1701,7 +3107,7 @@
         stopRestTimer();
         playCompletionChime();
         triggerHaptic([120, 70, 120]);
-        showToast('Vilan är klar – kör nästa set!');
+        showToast('Vilan är klar – fortsätt passet!');
       }
 
       function adjustRestTimer(deltaSeconds) {
@@ -1732,9 +3138,14 @@
         if (restTimer.paused) {
           restTimer.paused = false;
           restTimer.endAt = Date.now() + restTimer.remainingMsWhenPaused;
+          startRestTimerTicks();
         } else {
           restTimer.remainingMsWhenPaused = Math.max(0, restTimer.endAt - Date.now());
           restTimer.paused = true;
+          if (restTickId !== null) {
+            window.clearInterval(restTickId);
+            restTickId = null;
+          }
         }
         syncRestTimerDisplay();
       }
@@ -1754,20 +3165,32 @@
       document.getElementById('rest-pause-btn').addEventListener('click', togglePauseRestTimer);
       document.getElementById('rest-skip-btn').addEventListener('click', stopRestTimer);
 
-      // Omedelbar omräkning när skärmen på OnePlus 12 låses upp eller fliken återfår fokus
+      // Låt wall-clock-timern gå i bakgrunden utan ett aktivt intervall.
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') {
           syncRestTimerDisplay();
-          updateElapsedSessionClock();
+          startRestTimerTicks();
+          if (draftState.sessionStartedAt) startSessionClock();
           if (wakeLockDesired && (!wakeLockSentinel || wakeLockSentinel.released)) {
             requestScreenWakeLock();
           }
+        } else {
+          flushAppState();
+          if (restTickId !== null) {
+            window.clearInterval(restTickId);
+            restTickId = null;
+          }
+          if (sessionClockIntervalId !== null) {
+            window.clearInterval(sessionClockIntervalId);
+            sessionClockIntervalId = null;
+          }
+          releaseScreenWakeLock();
         }
       });
 
       window.addEventListener('focus', function () {
         syncRestTimerDisplay();
-        updateElapsedSessionClock();
+        if (draftState.sessionStartedAt) startSessionClock();
       });
 
       /**
@@ -1809,7 +3232,7 @@
         const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
         document.getElementById('progress-sets-text').textContent = completed + ' / ' + total + ' set klara';
         document.getElementById('progress-pct-text').textContent = pct + '%';
-        document.getElementById('progress-bar-fill').style.width = pct + '%';
+        document.getElementById('progress-bar-fill').style.transform = 'scaleX(' + (pct / 100) + ')';
 
         const pill = document.getElementById('history-count-pill');
         if (historyList.length > 0) {
@@ -1877,7 +3300,7 @@
               '</div>' +
               '<button type="button" class="done-btn ' + (setObj.done ? 'checked' : '') + '" ' +
                 'data-action="toggle-done" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '" ' +
-                'aria-label="Markera set ' + (idx + 1) + ' som klart">' +
+                'aria-label="Set ' + (idx + 1) + '" aria-pressed="' + (setObj.done ? 'true' : 'false') + '">' +
                 '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
                   '<polyline points="20 6 9 17 4 12"></polyline>' +
                 '</svg>' +
@@ -1892,7 +3315,7 @@
               '<div class="card-heading-group">' +
                 '<span class="ex-num">' + ex.order + '</span>' +
                 '<div>' +
-                  '<h3 class="ex-title">' + escapeHtml(ex.name) + '</h3>' +
+                  '<button type="button" class="exercise-title-btn" data-action="exercise-info" data-ex="' + escapeHtml(ex.id) + '">' + escapeHtml(ex.name) + '</button>' +
                   '<div class="badge-list">' +
                     '<span class="badge ' + escapeHtml(ex.badgeStyle) + '">' +
                       (ex.priority ? '★ ' : '') + escapeHtml(ex.focus) +
@@ -1903,16 +3326,26 @@
                   '</div>' +
                 '</div>' +
               '</div>' +
-              (ex.optional
-                ? '<button type="button" class="opt-toggle-btn" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">Dölj</button>'
-                : '') +
+              '<div class="card-action-row">' +
+                '<button type="button" class="exercise-info-btn" data-action="exercise-info" data-ex="' + escapeHtml(ex.id) + '">Info</button>' +
+                (ex.custom
+                  ? '<button type="button" class="custom-delete-btn" data-action="delete-custom" data-ex="' + escapeHtml(ex.id) + '">Ta bort</button>'
+                  : (ex.optional
+                    ? '<button type="button" class="opt-toggle-btn" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">Dölj</button>'
+                    : '')) +
+              '</div>' +
             '</div>' +
 
             '<div class="card-meta-bar">' +
               '<div class="meta-specs">' +
                 '<span>Mål: <strong>' + escapeHtml(ex.goal) + '</strong></span>' +
                 '<span>•</span>' +
-                '<span>Vila: <strong>' + escapeHtml(formatRestHuman(ex.restSeconds)) + '</strong></span>' +
+                '<span class="rest-setting">' +
+                  '<span>Vila:</span>' +
+                  '<button type="button" class="rest-adjust-btn" data-action="adjust-rest" data-ex="' + escapeHtml(ex.id) + '" data-delta="-15" aria-label="Minska standardvilan för ' + escapeHtml(ex.name) + ' med 15 sekunder" title="Minska standardvilan med 15 sekunder"' + (ex.restSeconds <= 0 ? ' disabled' : '') + '>-15s</button>' +
+                  '<strong>' + escapeHtml(formatRestHuman(ex.restSeconds)) + '</strong>' +
+                  '<button type="button" class="rest-adjust-btn" data-action="adjust-rest" data-ex="' + escapeHtml(ex.id) + '" data-delta="15" aria-label="Öka standardvilan för ' + escapeHtml(ex.name) + ' med 15 sekunder" title="Öka standardvilan med 15 sekunder"' + (ex.restSeconds >= 3600 ? ' disabled' : '') + '>+15s</button>' +
+                '</span>' +
               '</div>' +
               '<button type="button" class="tips-toggle-btn" data-action="toggle-tips" data-ex="' + escapeHtml(ex.id) + '">' +
                 '<span>Tips</span>' +
@@ -1962,17 +3395,23 @@
             return (
               '<div class="optional-inactive-card">' +
                 '<div style="min-width:0;">' +
-                  '<div style="font-size:0.95rem;font-weight:800;color:#ffffff;">' +
+                  '<button type="button" class="exercise-title-btn" data-action="exercise-info" data-ex="' + escapeHtml(ex.id) + '" style="font-size:0.95rem;">' +
                     ex.order + '. ' + escapeHtml(ex.name) +
-                  '</div>' +
+                  '</button>' +
                   '<div class="badge-list" style="margin-top:6px;">' +
                     '<span class="badge ' + escapeHtml(ex.badgeStyle) + '">' + escapeHtml(ex.focus) + '</span>' +
                     '<span style="font-size:0.76rem;color:#94a3b8;align-self:center;">Mål: ' + escapeHtml(ex.goal) + '</span>' +
                   '</div>' +
                 '</div>' +
-                '<button type="button" class="opt-toggle-btn include" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">' +
-                  '+ Lägg till' +
-                '</button>' +
+                '<div class="optional-card-actions">' +
+                  '<button type="button" class="exercise-info-btn" data-action="exercise-info" data-ex="' + escapeHtml(ex.id) + '">Info</button>' +
+                  (ex.custom
+                    ? '<button type="button" class="custom-delete-btn" data-action="delete-custom" data-ex="' + escapeHtml(ex.id) + '">Ta bort</button>'
+                    : '') +
+                  '<button type="button" class="opt-toggle-btn include" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">' +
+                    '+ Lägg till' +
+                  '</button>' +
+                '</div>' +
               '</div>'
             );
           })
@@ -2038,18 +3477,44 @@
         if (!ex) return;
         const st = draftState.exercises[exId];
 
-        if (action === 'toggle-done') {
+        if (action === 'adjust-rest') {
+          const deltaSeconds = Number(btn.getAttribute('data-delta'));
+          if (!Number.isInteger(deltaSeconds)) return;
+          const currentRestSeconds = Number(ex.restSeconds);
+          if (!Number.isFinite(currentRestSeconds)) return;
+          const nextRestSeconds = Math.max(0, Math.min(3600, currentRestSeconds + deltaSeconds));
+          if (nextRestSeconds === ex.restSeconds) return;
+          const activeRoutine = getActiveRoutine();
+          if (!activeRoutine) return;
+          activeRoutine.overrides = activeRoutine.overrides || {};
+          const existingOverride = activeRoutine.overrides[ex.id];
+          activeRoutine.overrides[ex.id] = Object.assign(
+            {},
+            existingOverride && typeof existingOverride === 'object' ? existingOverride : {},
+            { restSeconds: nextRestSeconds }
+          );
+          saveRoutines();
+          refreshRoutine();
+          renderWorkoutPanel();
+        } else if (action === 'toggle-done') {
           const idx = Number(btn.getAttribute('data-idx'));
           if (Number.isNaN(idx) || !st.sets[idx]) return;
           ensureSessionTimerStarted();
           st.sets[idx].done = !st.sets[idx].done;
+          const setIsDone = st.sets[idx].done;
           if (st.sets[idx].weight !== '') {
             st.sets[idx].weight = formatDisplayWeight(st.sets[idx].weight);
           }
           saveDraft();
           renderWorkoutPanel();
 
-          if (st.sets[idx].done) {
+          const updatedSetButton = Array.from(document.querySelectorAll('#panel-workout button[data-action="toggle-done"]'))
+            .find(function (candidate) {
+              return candidate.getAttribute('data-ex') === exId && Number(candidate.getAttribute('data-idx')) === idx;
+            });
+          if (updatedSetButton) updatedSetButton.focus({ preventScroll: true });
+
+          if (setIsDone) {
             triggerHaptic(18);
             startRestTimer(ex.restSeconds, ex.name);
           }
@@ -2070,6 +3535,39 @@
         } else if (action === 'toggle-tips') {
           expandedTips[exId] = !expandedTips[exId];
           renderWorkoutPanel();
+        } else if (action === 'exercise-info') {
+          openExerciseDetail(ex, false);
+        } else if (action === 'delete-custom') {
+          const customExercise = customExercises.find(function (item) { return item.id === exId; });
+          if (!customExercise) return;
+          openConfirmModal(
+            'Ta bort egen övning?',
+            '"' + customExercise.name + '" tas bort från appen och dagens pass. Sparad historik ändras inte.',
+            'Ta bort',
+            function () {
+              const previousExercises = customExercises;
+              customExercises = customExercises.filter(function (item) { return item.id !== exId; });
+              if (!saveCustomExercises()) {
+                customExercises = previousExercises;
+                return;
+              }
+              customExercises.forEach(function (item, index) { item.order = 100 + index; });
+              routines.forEach(function (routine) {
+                routine.exerciseIds = routine.exerciseIds.filter(function (exerciseId) { return exerciseId !== exId; });
+                if (routine.overrides) delete routine.overrides[exId];
+                if (routine.draft && routine.draft.exercises) delete routine.draft.exercises[exId];
+              });
+              saveRoutines();
+              refreshRoutine();
+              if (draftState.exercises && draftState.exercises[exId]) {
+                delete draftState.exercises[exId];
+                saveDraft();
+              }
+              delete expandedTips[exId];
+              renderWorkoutPanel();
+              showToast('Egen övning borttagen.');
+            }
+          );
         } else if (action === 'toggle-optional') {
           st.included = !st.included;
           saveDraft();
@@ -2282,11 +3780,24 @@
         try {
           const dt = format24hDateAndTime(Date.now());
           const payload = {
+            format: 'axel-dragpass-backup',
+            schemaVersion: 2,
             app: 'axel-dragpass',
-            version: 1,
+            version: 2,
             exportedAt: dt.dateStr + ' ' + dt.timeStr,
+            data: {
+              history: historyList,
+              draft: draftState,
+              customExercises: customExercises,
+              routines: routines,
+              activeRoutineId: activeRoutineId,
+              preferences: {},
+              unknownFields: importedUnknownFields
+            },
+            // Legacy fields kept for importers and publicerade äldre appversioner
             history: historyList,
-            draft: draftState
+            draft: draftState,
+            customExercises: customExercises
           };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
@@ -2306,6 +3817,7 @@
       // JSON-import
       const fileInput = document.getElementById('file-import-input');
       document.getElementById('btn-import-json').addEventListener('click', function () {
+        backupImportTrigger = document.getElementById('btn-import-json');
         fileInput.value = '';
         fileInput.click();
       });
@@ -2318,68 +3830,333 @@
         reader.onload = function (ev) {
           try {
             const parsed = JSON.parse(String(ev.target.result || ''));
+            const parsedData = parsed && parsed.data && typeof parsed.data === 'object'
+              ? parsed.data
+              : parsed;
             const incomingHistory = Array.isArray(parsed)
               ? parsed
-              : (parsed && Array.isArray(parsed.history) ? parsed.history : null);
+              : (parsedData && Array.isArray(parsedData.history)
+                ? parsedData.history
+                : (parsed && Array.isArray(parsed.history) ? parsed.history : null));
 
             if (!incomingHistory) {
               showToast('Ogiltig backupfil – ingen historik hittades.');
               return;
             }
+            if (incomingHistory.length > 10000) {
+              showToast('Backupen innehåller för många historikpass för att importera.');
+              return;
+            }
 
-            // Sanera importerade poster och säkerställ 24h-tidsstämpel
+            const hasCustomExercises = !!(parsedData && Object.prototype.hasOwnProperty.call(parsedData, 'customExercises'));
+            if (hasCustomExercises && !Array.isArray(parsedData.customExercises)) {
+              showToast('Ogiltig backupfil – listan med egna övningar är felaktig.');
+              return;
+            }
+            const incomingCustomExercises = parsedData && Array.isArray(parsedData.customExercises)
+              ? sanitizeCustomExercises(parsedData.customExercises)
+              : null;
+            if (incomingCustomExercises && parsedData.customExercises.length > 50) {
+              showToast('Backupen innehåller fler än 50 egna övningar.');
+              return;
+            }
+            if (incomingCustomExercises && incomingCustomExercises.length !== parsedData.customExercises.length) {
+              showToast('Ogiltig backupfil – kontrollera att alla egna övningar har namn och muskelgrupp.');
+              return;
+            }
+            const hasRoutines = !!(parsedData && Object.prototype.hasOwnProperty.call(parsedData, 'routines'));
+            if (hasRoutines && !Array.isArray(parsedData.routines)) {
+              showToast('Ogiltig backupfil – listan med träningsupplägg är felaktig.');
+              return;
+            }
+            const incomingRoutines = parsedData && Array.isArray(parsedData.routines)
+              ? sanitizeRoutines(parsedData.routines)
+              : null;
+            if (hasRoutines && (!incomingRoutines || incomingRoutines.length !== parsedData.routines.length || parsedData.routines.length > 100)) {
+              showToast('Ogiltig backupfil – inga giltiga träningsupplägg hittades.');
+              return;
+            }
+
             const validEntries = incomingHistory
               .filter(function (item) {
                 return item && typeof item === 'object' && Array.isArray(item.exercises);
               })
               .map(function (item, idx) {
-                const ts = Number(item.timestamp) || Date.now() - idx * 1000;
+                const importedTimestamp = Number(item.timestamp);
+                const ts = Number.isFinite(importedTimestamp) && importedTimestamp > 0
+                  ? importedTimestamp
+                  : Date.now() - idx * 1000;
                 const dt = format24hDateAndTime(ts);
                 return {
                   id: String(item.id || ('imp_' + ts + '_' + idx)),
                   timestamp: ts,
                   dateStr: String(item.dateStr || dt.dateStr),
                   timeStr: dt.timeStr,
-                  durationSec: Number(item.durationSec) || 0,
-                  totalSets: Number(item.totalSets) || 0,
-                  totalVolumeKg: Number(item.totalVolumeKg) || 0,
-                  exercises: item.exercises.map(function (exObj) {
-                    return {
-                      id: String(exObj.id || ''),
-                      name: String(exObj.name || 'Övning'),
-                      sets: Array.isArray(exObj.sets)
-                        ? exObj.sets.map(function (s) {
-                            return {
-                              weight: formatDisplayWeight(s && s.weight !== undefined ? s.weight : ''),
-                              reps: s && s.reps !== undefined ? String(s.reps) : ''
-                            };
-                          })
-                        : []
-                    };
-                  })
+                  durationSec: Number.isFinite(Number(item.durationSec)) ? Math.max(0, Number(item.durationSec)) : 0,
+                  totalSets: Number.isFinite(Number(item.totalSets)) ? Math.max(0, Number(item.totalSets)) : 0,
+                  totalVolumeKg: Number.isFinite(Number(item.totalVolumeKg)) ? Math.max(0, Number(item.totalVolumeKg)) : 0,
+                  exercises: item.exercises
+                    .filter(function (exObj) { return exObj && typeof exObj === 'object'; })
+                    .map(function (exObj) {
+                      return {
+                        id: String(exObj.id || ''),
+                        name: String(exObj.name || 'Övning'),
+                        sets: Array.isArray(exObj.sets)
+                          ? exObj.sets.map(function (s) {
+                              return {
+                                weight: formatDisplayWeight(s && s.weight !== undefined ? s.weight : ''),
+                                reps: s && s.reps !== undefined ? String(s.reps) : ''
+                              };
+                            })
+                          : []
+                      };
+                    })
                 };
               });
+            const hasMalformedExerciseData = incomingHistory.some(function (item) {
+              return !item || typeof item !== 'object' || !Array.isArray(item.exercises) ||
+              item.exercises.some(function (exercise) {
+                return !exercise || typeof exercise !== 'object' ||
+                  (exercise.sets !== undefined && !Array.isArray(exercise.sets)) ||
+                  (Array.isArray(exercise.sets) && exercise.sets.some(function (set) {
+                    return !set || typeof set !== 'object';
+                  }));
+              });
+            });
+            if (hasMalformedExerciseData) {
+              showToast('Ogiltig backupfil – kontrollera övningar och set i historiken.');
+              return;
+            }
+            if (validEntries.length !== incomingHistory.length) {
+              showToast('Ogiltig backupfil – alla historikpass måste innehålla en övningslista.');
+              return;
+            }
 
-            historyList = validEntries;
-            saveHistory();
-            draftState = buildFreshDraft(true);
-            saveDraft();
-            renderWorkoutPanel();
-            renderHistoryPanel();
-            refreshHeaderProgress();
-            showToast('Backup importerad (' + validEntries.length + ' pass).');
+            let nextUnknownFields = { top: {}, data: {} };
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              const knownTopFields = ['format','schemaVersion','app','version','exportedAt','data','history','draft','customExercises','routines','activeRoutineId','preferences','unknownFields'];
+              const unknownTop = {};
+              Object.keys(parsed).forEach(function (key) {
+                if (knownTopFields.indexOf(key) === -1) unknownTop[key] = parsed[key];
+              });
+              const knownDataFields = ['history','draft','customExercises','routines','activeRoutineId','preferences','unknownFields'];
+              const unknownData = {};
+              if (parsedData && typeof parsedData === 'object') {
+                Object.keys(parsedData).forEach(function (key) {
+                  if (knownDataFields.indexOf(key) === -1) unknownData[key] = parsedData[key];
+                });
+              }
+              const priorUnknown = parsedData && parsedData.unknownFields && typeof parsedData.unknownFields === 'object'
+                ? parsedData.unknownFields
+                : { top: {}, data: {} };
+              nextUnknownFields = {
+                top: Object.assign({}, priorUnknown.top || {}, unknownTop),
+                data: Object.assign({}, priorUnknown.data || {}, unknownData)
+              };
+            }
+
+            const incoming = {
+              history: validEntries,
+              unknownFields: nextUnknownFields
+            };
+            if (incomingCustomExercises) incoming.customExercises = incomingCustomExercises;
+            if (incomingRoutines) incoming.routines = incomingRoutines;
+            const requestedActiveId = parsedData && typeof parsedData.activeRoutineId === 'string'
+              ? parsedData.activeRoutineId
+              : null;
+            if (requestedActiveId) incoming.activeRoutineId = requestedActiveId;
+            if (parsedData && parsedData.draft && typeof parsedData.draft === 'object' && !Array.isArray(parsedData.draft)) {
+              incoming.draft = parsedData.draft;
+            }
+
+            pendingBackupImport = { incoming: incoming, historyCount: validEntries.length };
+            const summary = [
+              'Historik: ' + validEntries.length + ' pass',
+              incomingCustomExercises ? 'Egna övningar: ' + incomingCustomExercises.length : 'Egna övningar: ingår inte',
+              incomingRoutines ? 'Träningsupplägg: ' + incomingRoutines.length : 'Träningsupplägg: ingår inte',
+              incoming.draft ? 'Träningsutkast: finns' : 'Träningsutkast: ingår inte'
+            ];
+            document.getElementById('backup-preview-summary').textContent = summary.join('\n');
+            document.getElementById('backup-preview-status').classList.add('hidden');
+            openManagedModal(
+              document.getElementById('backup-preview-modal-overlay'),
+              document.getElementById('backup-preview-heading'),
+              backupImportTrigger
+            );
           } catch (err) {
-            showToast('Kunde inte läsa JSON-filen.');
+            console.error('Kunde inte förbereda backupimporten.', err);
+            showToast('Backupfilen kunde inte läsas. Kontrollera att den är giltig JSON.');
           }
         };
+        reader.onerror = function () {
+          showToast('Backupfilen kunde inte läsas från enheten. Välj filen igen.');
+        };
         reader.readAsText(file);
+      });
+
+      async function applyBackupImport(mode) {
+        if (!pendingBackupImport) return;
+        const actionButtons = Array.from(document.querySelectorAll('#backup-preview-actions button'));
+        const status = document.getElementById('backup-preview-status');
+        actionButtons.forEach(function (button) { button.disabled = true; });
+        status.textContent = 'Sparar importerad data…';
+        status.classList.remove('hidden');
+
+        const storageKeys = [KEY_HISTORY, KEY_CUSTOM_EXERCISES, KEY_ROUTINES, KEY_ACTIVE_ROUTINE, KEY_DRAFT, KEY_UNKNOWN_FIELDS];
+        const previousStorage = new Map(storageKeys.map(function (key) { return [key, appStorage.getItem(key)]; }));
+        const previousState = {
+          historyList: historyList,
+          customExercises: customExercises,
+          routines: routines,
+          activeRoutineId: activeRoutineId,
+          draftState: draftState,
+          importedUnknownFields: importedUnknownFields
+        };
+
+        try {
+          const incoming = pendingBackupImport.incoming;
+          const plan = window.createBackupImportPlan({
+            history: historyList,
+            customExercises: customExercises,
+            routines: routines,
+            activeRoutineId: activeRoutineId,
+            draft: draftState,
+            unknownFields: importedUnknownFields
+          }, incoming, mode);
+
+          historyList = plan.history;
+          customExercises = plan.customExercises;
+          customExercises.forEach(function (item, index) { item.order = 100 + index; });
+          routines = plan.routines;
+          activeRoutineId = plan.activeRoutineId;
+          importedUnknownFields = plan.unknownFields;
+
+          if (Object.prototype.hasOwnProperty.call(incoming, 'routines') && mode === 'replace') {
+            activeRoutineId = incoming.activeRoutineId && routines.some(function (routine) {
+              return routine.id === incoming.activeRoutineId;
+            }) ? incoming.activeRoutineId : routines[0].id;
+          }
+          if (!routines.some(function (routine) { return routine.id === activeRoutineId; })) {
+            activeRoutineId = routines[0].id;
+          }
+
+          if (Object.prototype.hasOwnProperty.call(incoming, 'customExercises') &&
+              !Object.prototype.hasOwnProperty.call(incoming, 'routines')) {
+            const activeRoutine = routines.find(function (routine) { return routine.id === activeRoutineId; });
+            if (activeRoutine) {
+              const priorCustomIds = new Set(previousState.customExercises.map(function (item) { return item.id; }));
+              if (mode === 'replace') {
+                activeRoutine.exerciseIds = activeRoutine.exerciseIds.filter(function (id) {
+                  return !priorCustomIds.has(id);
+                });
+              }
+              customExercises.forEach(function (item) {
+                if (activeRoutine.exerciseIds.indexOf(item.id) === -1) activeRoutine.exerciseIds.push(item.id);
+              });
+            }
+          }
+
+          refreshRoutine();
+          const activeRoutine = getActiveRoutine();
+          if (mode === 'replace' && Object.prototype.hasOwnProperty.call(incoming, 'draft')) {
+            draftState = normalizeDraft(incoming.draft);
+          } else if (mode === 'replace' && Object.prototype.hasOwnProperty.call(incoming, 'routines') &&
+              activeRoutine && activeRoutine.draft) {
+            draftState = normalizeDraft(activeRoutine.draft);
+          } else {
+            draftState = normalizeDraft(plan.draft || (activeRoutine && activeRoutine.draft));
+          }
+          if (activeRoutine) activeRoutine.draft = draftState;
+
+          appStorage.setItem(KEY_HISTORY, JSON.stringify(historyList));
+          appStorage.setItem(KEY_CUSTOM_EXERCISES, JSON.stringify(customExercises));
+          appStorage.setItem(KEY_ROUTINES, JSON.stringify(routines));
+          appStorage.setItem(KEY_ACTIVE_ROUTINE, activeRoutineId);
+          appStorage.setItem(KEY_DRAFT, JSON.stringify(draftState));
+          appStorage.setItem(KEY_UNKNOWN_FIELDS, JSON.stringify(importedUnknownFields));
+          await appStorage.flush();
+
+          const historyCount = pendingBackupImport.historyCount;
+          pendingBackupImport = null;
+          closeManagedModal(document.getElementById('backup-preview-modal-overlay'));
+          renderRoutineSelect();
+          renderWorkoutPanel();
+          renderHistoryPanel();
+          refreshHeaderProgress();
+          showToast('Backup importerad (' + historyCount + ' pass).');
+        } catch (error) {
+          historyList = previousState.historyList;
+          customExercises = previousState.customExercises;
+          routines = previousState.routines;
+          activeRoutineId = previousState.activeRoutineId;
+          draftState = previousState.draftState;
+          importedUnknownFields = previousState.importedUnknownFields;
+          refreshRoutine();
+
+          storageKeys.forEach(function (key) {
+            const previousValue = previousStorage.get(key);
+            if (previousValue === null) appStorage.removeItem(key);
+            else appStorage.setItem(key, previousValue);
+          });
+          try {
+            await appStorage.flush();
+          } catch (rollbackError) {
+            console.error('Kunde inte återställa lagringen efter misslyckad backupimport.', rollbackError);
+          }
+          console.error('Backupimporten kunde inte sparas.', error);
+          status.textContent = 'Importen kunde inte sparas. Dina tidigare data har behållits så långt webbläsarens lagring tillåter.';
+          renderRoutineSelect();
+          renderWorkoutPanel();
+          renderHistoryPanel();
+          refreshHeaderProgress();
+        } finally {
+          actionButtons.forEach(function (button) { button.disabled = false; });
+        }
+      }
+
+      function closeBackupPreviewModal() {
+        pendingBackupImport = null;
+        document.getElementById('backup-preview-status').classList.add('hidden');
+        closeManagedModal(document.getElementById('backup-preview-modal-overlay'));
+      }
+
+      document.getElementById('backup-preview-cancel-btn').addEventListener('click', closeBackupPreviewModal);
+      document.getElementById('backup-preview-replace-btn').addEventListener('click', function () {
+        applyBackupImport('replace');
+      });
+      document.getElementById('backup-preview-merge-btn').addEventListener('click', function () {
+        applyBackupImport('merge');
+      });
+      document.getElementById('backup-preview-modal-overlay').addEventListener('click', function (event) {
+        if (event.target.id === 'backup-preview-modal-overlay') closeBackupPreviewModal();
       });
 
       /**
        * Fliknavigering
        */
-      function switchActiveTab(tabName) {
-        const isWorkout = tabName === 'workout';
+      function saveViewState(scrollY) {
+        try {
+          const top = Number.isFinite(scrollY) ? scrollY : window.scrollY;
+          appStorage.setItem(KEY_VIEW_STATE, JSON.stringify({
+            tab: activeTabName,
+            scrollY: Math.max(0, Math.round(top))
+          }));
+        } catch (error) {
+          console.error('Kunde inte spara appens visningsläge.', error);
+        }
+      }
+
+      function scheduleViewStateSave() {
+        if (viewSaveTimerId !== null) window.clearTimeout(viewSaveTimerId);
+        viewSaveTimerId = window.setTimeout(function () {
+          viewSaveTimerId = null;
+          saveViewState();
+        }, 250);
+      }
+
+      function switchActiveTab(tabName, preserveScroll) {
+        activeTabName = tabName === 'history' ? 'history' : 'workout';
+        const isWorkout = activeTabName === 'workout';
         document.getElementById('panel-workout').classList.toggle('hidden', !isWorkout);
         document.getElementById('panel-history').classList.toggle('hidden', isWorkout);
         document.getElementById('tab-btn-workout').classList.toggle('active', isWorkout);
@@ -2387,8 +4164,13 @@
         if (!isWorkout) {
           renderHistoryPanel();
         }
+        if (preserveScroll) return;
+        saveViewState(0);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+
+      window.addEventListener('scroll', scheduleViewStateSave, { passive: true });
+      window.addEventListener('pagehide', flushAppState);
 
       document.getElementById('tab-btn-workout').addEventListener('click', function () {
         switchActiveTab('workout');
@@ -2415,11 +4197,11 @@
         document.getElementById('modal-body-text').textContent = bodyText;
         document.getElementById('modal-confirm-btn').textContent = confirmText;
         modalConfirmCallback = onConfirm;
-        document.getElementById('modal-overlay').classList.remove('hidden');
+        openManagedModal(document.getElementById('modal-overlay'));
       }
 
       function closeConfirmModal() {
-        document.getElementById('modal-overlay').classList.add('hidden');
+        closeManagedModal(document.getElementById('modal-overlay'));
         modalConfirmCallback = null;
       }
 
@@ -2430,9 +4212,240 @@
         if (typeof fn === 'function') fn();
       });
 
+      function openCustomExerciseModal() {
+        document.getElementById('custom-exercise-form').reset();
+        document.getElementById('custom-exercise-sets').value = '3';
+        document.getElementById('custom-exercise-reps').value = '10';
+        document.getElementById('custom-exercise-rest').value = '75';
+        openManagedModal(
+          document.getElementById('custom-exercise-modal-overlay'),
+          document.getElementById('custom-exercise-name')
+        );
+      }
+
+      function closeCustomExerciseModal() {
+        closeManagedModal(document.getElementById('custom-exercise-modal-overlay'));
+      }
+
+      document.getElementById('btn-add-custom-exercise').addEventListener('click', openCustomExerciseModal);
+      document.getElementById('custom-exercise-cancel-btn').addEventListener('click', closeCustomExerciseModal);
+      document.getElementById('custom-exercise-modal-overlay').addEventListener('click', function (e) {
+        if (e.target.id === 'custom-exercise-modal-overlay') closeCustomExerciseModal();
+      });
+
+      document.getElementById('btn-open-exercise-bank').addEventListener('click', openExerciseBank);
+      document.getElementById('exercise-bank-close-btn').addEventListener('click', closeExerciseBank);
+      document.getElementById('exercise-bank-modal-overlay').addEventListener('click', function (e) {
+        if (e.target.id === 'exercise-bank-modal-overlay') closeExerciseBank();
+      });
+      document.getElementById('exercise-bank-search').addEventListener('input', renderExerciseBank);
+      document.getElementById('exercise-bank-category').addEventListener('change', renderExerciseBank);
+      document.getElementById('exercise-bank-list').addEventListener('click', function (e) {
+        const item = e.target.closest('button[data-bank-id]');
+        if (!item) return;
+        const bankId = item.getAttribute('data-bank-id');
+        const bankItem = EXERCISE_BANK.find(function (entry) { return entry.id === bankId; }) ||
+          customExercises.find(function (entry) { return entry.id === bankId; });
+        if (bankItem) openExerciseDetail(bankItem, true);
+      });
+      document.getElementById('exercise-detail-close-btn').addEventListener('click', closeExerciseDetail);
+      document.getElementById('exercise-detail-modal-overlay').addEventListener('click', function (e) {
+        if (e.target.id === 'exercise-detail-modal-overlay') closeExerciseDetail();
+      });
+      document.getElementById('exercise-detail-add-btn').addEventListener('click', function () {
+        if (detailAddBankExercise) addBankExerciseToWorkout(detailAddBankExercise);
+      });
+
+      document.getElementById('routine-select').addEventListener('change', function (e) {
+        switchActiveRoutine(e.target.value);
+      });
+      document.getElementById('routine-new-btn').addEventListener('click', function () {
+        openRoutineNameModal('create');
+      });
+      document.getElementById('routine-rename-btn').addEventListener('click', function () {
+        openRoutineNameModal('rename');
+      });
+      document.getElementById('routine-duplicate-btn').addEventListener('click', function () {
+        const source = getActiveRoutine();
+        if (!source) return;
+        if (routines.length >= 100) {
+          showToast('Högst 100 träningsupplägg kan sparas.');
+          return;
+        }
+        const duplicate = {
+          id: createRoutineId(),
+          name: source.name + ' (kopia)',
+          exerciseIds: source.exerciseIds.slice(),
+          overrides: JSON.parse(JSON.stringify(source.overrides || {})),
+          draft: null,
+          unknownFields: source.unknownFields ? JSON.parse(JSON.stringify(source.unknownFields)) : {}
+        };
+        routines.push(duplicate);
+        activeRoutineId = duplicate.id;
+        saveRoutines();
+        saveActiveRoutineId();
+        refreshRoutine();
+        draftState = buildFreshDraft(true);
+        saveDraft();
+        renderRoutineSelect();
+        renderWorkoutPanel();
+        showToast('Träningsupplägg kopierat.');
+      });
+      document.getElementById('routine-delete-btn').addEventListener('click', function () {
+        const routine = getActiveRoutine();
+        if (!routine) return;
+        if (routines.length <= 1) {
+          showToast('Det måste finnas minst ett träningsupplägg.');
+          return;
+        }
+        openConfirmModal(
+          'Ta bort träningsupplägg?',
+          '"' + routine.name + '" tas bort. Sparad historik påverkas inte.',
+          'Ta bort',
+          function () {
+            routines = routines.filter(function (item) { return item.id !== routine.id; });
+            activeRoutineId = routines[0].id;
+            saveRoutines();
+            saveActiveRoutineId();
+            refreshRoutine();
+            draftState = normalizeDraft(routines[0].draft || buildFreshDraft(true));
+            saveDraft();
+            renderRoutineSelect();
+            renderWorkoutPanel();
+            showToast('Träningsupplägg borttaget.');
+          }
+        );
+      });
+      document.getElementById('routine-name-cancel-btn').addEventListener('click', closeRoutineNameModal);
+      document.getElementById('routine-name-modal-overlay').addEventListener('click', function (e) {
+        if (e.target.id === 'routine-name-modal-overlay') closeRoutineNameModal();
+      });
+      document.getElementById('routine-name-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('routine-name-input').value.trim();
+        if (!name) {
+          showToast('Ange ett namn för träningsupplägget.');
+          return;
+        }
+        if (routineNameMode === 'rename') {
+          const routine = getActiveRoutine();
+          if (routine) routine.name = name.slice(0, 60);
+        } else {
+          if (routines.length >= 100) {
+            showToast('Högst 100 träningsupplägg kan sparas.');
+            return;
+          }
+          const routine = {
+            id: createRoutineId(),
+            name: name.slice(0, 60),
+            exerciseIds: [],
+            overrides: {},
+            draft: null,
+            unknownFields: {}
+          };
+          routines.push(routine);
+          activeRoutineId = routine.id;
+        }
+        saveRoutines();
+        saveActiveRoutineId();
+        refreshRoutine();
+        draftState = normalizeDraft(getActiveRoutine().draft || buildFreshDraft(true));
+        saveDraft();
+        closeRoutineNameModal();
+        renderRoutineSelect();
+        renderWorkoutPanel();
+        showToast(routineNameMode === 'rename' ? 'Namn uppdaterat.' : 'Nytt träningsupplägg skapat.');
+      });
+
+      document.getElementById('custom-exercise-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('custom-exercise-name').value.trim();
+        const focus = document.getElementById('custom-exercise-focus').value.trim();
+        const defaultSets = Number(document.getElementById('custom-exercise-sets').value);
+        const defaultReps = Number(document.getElementById('custom-exercise-reps').value);
+        const restSeconds = Number(document.getElementById('custom-exercise-rest').value);
+        const optional = document.getElementById('custom-exercise-optional').checked;
+
+        if (!name || !focus) {
+          showToast('Namn och fokus måste fyllas i.');
+          return;
+        }
+        if (!Number.isInteger(defaultSets) || defaultSets < 1 || defaultSets > 12 ||
+            !Number.isInteger(defaultReps) || defaultReps < 1 || defaultReps > 100 ||
+            !Number.isFinite(restSeconds) || restSeconds < 0 || restSeconds > 3600) {
+          showToast('Kontrollera set, reps och vilotid.');
+          return;
+        }
+        if (customExercises.length >= 50) {
+          showToast('Högst 50 egna övningar kan sparas.');
+          return;
+        }
+        if (hasCustomExerciseName(name)) {
+          showToast('Du har redan en egen övning med det namnet.');
+          return;
+        }
+
+        const id = createCustomExerciseId();
+        const exercise = {
+          id: id,
+          order: 100 + customExercises.length,
+          name: name.slice(0, 80),
+          focus: focus.slice(0, 80),
+          priority: false,
+          badgeStyle: 'badge-amber',
+          goal: defaultSets + ' × ' + defaultReps,
+          defaultSets: defaultSets,
+          defaultReps: String(defaultReps),
+          restSeconds: restSeconds,
+          optional: optional,
+          tips: 'Egen övning – använd kontrollerad teknik som passar din träning.',
+          custom: true
+        };
+
+        customExercises.push(exercise);
+        if (!saveCustomExercises()) {
+          customExercises.pop();
+          return;
+        }
+        const activeRoutine = getActiveRoutine();
+        if (activeRoutine && activeRoutine.exerciseIds.indexOf(id) === -1) {
+          activeRoutine.exerciseIds.push(id);
+          saveRoutines();
+        }
+        refreshRoutine();
+        const fresh = buildFreshDraft(true);
+        draftState.exercises[id] = fresh.exercises[id];
+        saveDraft();
+        closeCustomExerciseModal();
+        renderWorkoutPanel();
+        showToast('Egen övning tillagd.');
+      });
+
       // Initiera vid sidladdning
+      renderRoutineSelect();
       renderWorkoutPanel();
-    })();
+      switchActiveTab(activeTabName, true);
+      if (draftState.sessionStartedAt) startSessionClock();
+      window.requestAnimationFrame(function () {
+        window.scrollTo({ top: initialViewState.scrollY, behavior: 'auto' });
+      });
+      if (storageFallbackMessage) showToast(storageFallbackMessage);
+    })().catch(function (error) {
+      console.error('Appen kunde inte starta korrekt.', error);
+      const toast = document.getElementById('toast-banner');
+      if (toast) {
+        toast.textContent = 'Appen kunde inte starta. Ladda om sidan och kontrollera webbläsarens lagring.';
+        toast.classList.remove('hidden');
+      }
+    });
+
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./service-worker.js').catch(function (error) {
+          console.error('Offline-cache kunde inte aktiveras.', error);
+        });
+      }, { once: true });
+    }
   </script>
 </body>
 </html>
