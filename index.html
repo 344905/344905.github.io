@@ -2227,6 +2227,12 @@
       let routineEditMode = false;
       let importedUnknownFields = loadImportedUnknownFields();
 
+      const preMigrationState = {
+        customExercises: customExercises,
+        routines: routines,
+        activeRoutineId: activeRoutineId,
+        historyList: historyList
+      };
       try {
         const rawDraft = appStorage.getItem(KEY_DRAFT);
         let parsedDraft = null;
@@ -2239,22 +2245,29 @@
           history: historyList,
           draft: parsedDraft
         });
+        if (routines.length < 100 && dataVersion < 1 && !routines.some(function (routine) { return routine.id === PASS_B_ROUTINE_ID; })) {
+          state.routines.push(createPassBRoutine());
+        }
+        const writes = new Map([
+          [KEY_CUSTOM_EXERCISES, JSON.stringify(state.customExercises)],
+          [KEY_ROUTINES, JSON.stringify(state.routines)],
+          [KEY_ACTIVE_ROUTINE, state.activeRoutineId],
+          [KEY_HISTORY, JSON.stringify(state.history)],
+          [KEY_DRAFT, JSON.stringify(state.draft)],
+          [KEY_DATA_VERSION, '1']
+        ]);
+        await window.persistStorageMigration(writes, storageDatabase, storageCache, window.localStorage, writeStorageBatch);
         customExercises = state.customExercises;
         routines = state.routines;
         activeRoutineId = state.activeRoutineId;
         historyList = state.history;
-        if (routines.length < 100 && dataVersion < 1 && !routines.some(function (routine) { return routine.id === PASS_B_ROUTINE_ID; })) {
-          routines.push(createPassBRoutine());
-        }
-        appStorage.setItem(KEY_CUSTOM_EXERCISES, JSON.stringify(customExercises));
-        appStorage.setItem(KEY_ROUTINES, JSON.stringify(routines));
-        appStorage.setItem(KEY_ACTIVE_ROUTINE, activeRoutineId);
-        appStorage.setItem(KEY_HISTORY, JSON.stringify(historyList));
-        appStorage.setItem(KEY_DRAFT, JSON.stringify(state.draft));
-        appStorage.setItem(KEY_DATA_VERSION, '1');
         refreshRoutine();
       } catch (migrationError) {
         console.error('Pass B-migreringen kunde inte köras.', migrationError);
+        customExercises = preMigrationState.customExercises;
+        routines = preMigrationState.routines;
+        activeRoutineId = preMigrationState.activeRoutineId;
+        historyList = preMigrationState.historyList;
         refreshRoutine();
       }
       draftState = loadDraft();
@@ -3220,11 +3233,26 @@
         endAt: 0,
         remainingMsWhenPaused: 0,
         exerciseName: '',
-        signaled: false
+        signaled: false,
+        generation: 0,
+        backgroundCompletedAt: null,
+        backgroundReturnNotified: false
       };
       let restTickId = null;
       let restBackgroundTimeoutId = null;
       let restNotificationEnabled = appStorage.getItem(KEY_REST_NOTIFICATION) === '1';
+
+      function getRestLateSeconds(endAt, now) {
+        const lateMs = now - endAt;
+        return lateMs > 5000 ? Math.floor(lateMs / 1000) : 0;
+      }
+
+      function getRestLateMessage(endAt, now) {
+        const lateSeconds = getRestLateSeconds(endAt, now);
+        return lateSeconds > 0
+          ? 'Vilan tog slut för ' + formatElapsedMMSS(lateSeconds) + ' sedan'
+          : '';
+      }
 
       function clearRestBackgroundTimeout() {
         if (restBackgroundTimeoutId !== null) {
@@ -3233,16 +3261,18 @@
         }
       }
 
-      function showRestNotification() {
-        if (!restNotificationEnabled || restTimer.signaled) return;
+      function showRestNotification(generation, endAt) {
+        if (!restNotificationEnabled || restTimer.generation !== generation ||
+            restTimer.backgroundCompletedAt !== endAt) return;
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
         if (!('serviceWorker' in navigator)) return;
-        restTimer.signaled = true;
         navigator.serviceWorker.ready.then(function (registration) {
+          if (!restNotificationEnabled || restTimer.generation !== generation ||
+              restTimer.backgroundCompletedAt !== endAt) return;
           if (!registration || typeof registration.showNotification !== 'function') return;
           registration.showNotification('Vilan är klar', {
-            body: restTimer.exerciseName ? restTimer.exerciseName : 'Fortsätt passet.',
-            tag: 'axel-dragpass-rest',
+            body: 'Fortsätt passet.',
+            tag: 'axel-dragpass-rest-' + generation,
             renotify: false
           }).catch(function (error) {
             console.error('Kunde inte visa vilavisering.', error);
@@ -3255,15 +3285,24 @@
       function startRestBackgroundTimeout() {
         clearRestBackgroundTimeout();
         if (!restTimer.active || restTimer.paused || document.visibilityState === 'visible') return;
+        const generation = restTimer.generation;
         const remaining = getRestRemainingMs();
         if (remaining <= 0) {
-          completeRestTimer(true);
+          completeRestTimer(true, generation);
           return;
         }
         restBackgroundTimeoutId = window.setTimeout(function () {
           restBackgroundTimeoutId = null;
-          completeRestTimer(true);
+          completeRestTimer(true, generation);
         }, remaining + 20);
+      }
+
+      function invalidateRestTimerCallbacks() {
+        restTimer.generation += 1;
+        restTimer.backgroundCompletedAt = null;
+        restTimer.backgroundReturnNotified = false;
+        restTimer.signaled = false;
+        clearRestBackgroundTimeout();
       }
 
       function startRestTimerTicks() {
@@ -3284,6 +3323,7 @@
           restTickId = null;
         }
 
+        invalidateRestTimerCallbacks();
         restTimer.active = true;
         restTimer.paused = false;
         restTimer.totalSeconds = durationSeconds;
@@ -3309,7 +3349,14 @@
       }
 
       function syncRestTimerDisplay() {
-        if (!restTimer.active) return;
+        if (!restTimer.active) {
+          if (restTimer.backgroundCompletedAt !== null && !restTimer.backgroundReturnNotified) {
+            const lateMessage = getRestLateMessage(restTimer.backgroundCompletedAt, Date.now());
+            restTimer.backgroundReturnNotified = true;
+            if (lateMessage) showToast(lateMessage);
+          }
+          return;
+        }
 
         const remMs = getRestRemainingMs();
         const remSec = Math.ceil(remMs / 1000);
@@ -3324,25 +3371,32 @@
         document.getElementById('rest-pause-btn').textContent = restTimer.paused ? 'Fortsätt' : 'Pausa';
 
         if (!restTimer.paused && remMs <= 0) {
-          const lateMs = Date.now() - restTimer.endAt;
-          if (lateMs > 5000) {
+          const lateMessage = getRestLateMessage(restTimer.endAt, Date.now());
+          if (lateMessage) {
             restTimer.signaled = true;
+            restTimer.backgroundCompletedAt = restTimer.endAt;
+            restTimer.backgroundReturnNotified = true;
             stopRestTimer(false);
-            showToast('Vilan tog slut för ' + formatElapsedMMSS(Math.floor(lateMs / 1000)) + ' sedan');
+            showToast(lateMessage);
           } else {
             completeRestTimer();
           }
         }
       }
 
-      function completeRestTimer(fromBackground) {
-        if (restTimer.signaled) return;
+      function completeRestTimer(fromBackground, generation) {
+        if (restTimer.signaled || (generation !== undefined && generation !== restTimer.generation)) return;
         if (fromBackground) {
-          showRestNotification();
+          if (!restTimer.active || restTimer.paused || Date.now() < restTimer.endAt) return;
           restTimer.signaled = true;
+          restTimer.backgroundCompletedAt = restTimer.endAt;
+          restTimer.backgroundReturnNotified = false;
+          showRestNotification(restTimer.generation, restTimer.endAt);
           stopRestTimer(false);
         } else {
           restTimer.signaled = true;
+          restTimer.backgroundCompletedAt = null;
+          restTimer.backgroundReturnNotified = false;
           stopRestTimer(false);
           playCompletionChime();
           triggerHaptic([120, 70, 120]);
@@ -3352,7 +3406,7 @@
 
       function adjustRestTimer(deltaSeconds) {
         if (!restTimer.active) return;
-        clearRestBackgroundTimeout();
+        invalidateRestTimerCallbacks();
         const deltaMs = deltaSeconds * 1000;
         if (restTimer.paused) {
           restTimer.remainingMsWhenPaused = Math.max(0, restTimer.remainingMsWhenPaused + deltaMs);
@@ -3377,7 +3431,7 @@
 
       function togglePauseRestTimer() {
         if (!restTimer.active) return;
-        clearRestBackgroundTimeout();
+        invalidateRestTimerCallbacks();
         if (restTimer.paused) {
           restTimer.paused = false;
           restTimer.endAt = Date.now() + restTimer.remainingMsWhenPaused;
@@ -3394,8 +3448,10 @@
         if (!restTimer.paused) startRestBackgroundTimeout();
       }
 
-      function stopRestTimer(clearAudio) {
-        clearRestBackgroundTimeout();
+      function stopRestTimer(invalidatePendingNotification) {
+        if (invalidatePendingNotification !== false) {
+          invalidateRestTimerCallbacks();
+        } else clearRestBackgroundTimeout();
         if (restTickId) {
           clearInterval(restTickId);
           restTickId = null;
@@ -4421,30 +4477,30 @@
 
           refreshRoutine();
           const activeRoutine = getActiveRoutine();
+          let draftToNormalize;
           if (mode === 'replace' && Object.prototype.hasOwnProperty.call(incoming, 'draft')) {
-            draftState = normalizeDraft(incoming.draft);
+            draftToNormalize = incoming.draft;
           } else if (mode === 'replace' && Object.prototype.hasOwnProperty.call(incoming, 'routines') &&
               activeRoutine && activeRoutine.draft) {
-            draftState = normalizeDraft(activeRoutine.draft);
+            draftToNormalize = activeRoutine.draft;
           } else {
-            draftState = normalizeDraft(plan.draft || (activeRoutine && activeRoutine.draft));
+            draftToNormalize = plan.draft || (activeRoutine && activeRoutine.draft);
           }
-          if (activeRoutine) activeRoutine.draft = draftState;
 
           const remappedImport = remapPassBIds({
             history: historyList,
             customExercises: customExercises,
             routines: routines,
             activeRoutineId: activeRoutineId,
-            draft: draftState
+            draft: draftToNormalize
           });
           historyList = remappedImport.history;
           customExercises = remappedImport.customExercises;
           routines = remappedImport.routines;
           activeRoutineId = remappedImport.activeRoutineId;
-          draftState = remappedImport.draft ? normalizeDraft(remappedImport.draft) : draftState;
           refreshRoutine();
           const remappedActiveRoutine = getActiveRoutine();
+          draftState = normalizeDraft(remappedImport.draft || (remappedActiveRoutine && remappedActiveRoutine.draft));
           if (remappedActiveRoutine) remappedActiveRoutine.draft = draftState;
 
           appStorage.setItem(KEY_HISTORY, JSON.stringify(historyList));
