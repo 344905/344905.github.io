@@ -1650,6 +1650,24 @@
         return String(num).replace('.', ',');
       }
 
+      function isBodyweightExercise(exercise) {
+        if (!exercise) return false;
+        if (exercise.bodyweight === true) return true;
+        if (!exercise.bankId) return false;
+        const bankItem = EXERCISE_BANK.find(function (item) { return item.id === exercise.bankId; });
+        return !!(bankItem && bankItem.bodyweight === true);
+      }
+
+      function normalizeSavedWeight(raw, exercise) {
+        const trimmed = raw === null || raw === undefined ? '' : String(raw).trim();
+        if (trimmed === '') return isBodyweightExercise(exercise) ? '0' : '';
+        const parsed = parseWeightNumber(trimmed);
+        if (Number.isNaN(parsed)) return isBodyweightExercise(exercise) ? '0' : '';
+        if (parsed === 0) return '0';
+        if (parsed < 0) return isBodyweightExercise(exercise) ? '0' : '';
+        return formatDisplayWeight(parsed);
+      }
+
       /**
        * 24-timmars datum- och tidsformatering (sv-SE, hour12: false)
        */
@@ -3057,7 +3075,7 @@
               });
             } else {
               setsArr.push({
-                weight: ex.id === 'pullups' ? '0' : '',
+                weight: isBodyweightExercise(ex) ? '0' : '',
                 reps: ex.defaultReps,
                 done: false
               });
@@ -3432,7 +3450,7 @@
         if (hasPrev) {
           const parts = prevSets.map(function (s) {
             const wDisp = formatDisplayWeight(s.weight);
-            const wLabel = wDisp !== '' ? wDisp + ' kg' : '0 kg';
+            const wLabel = wDisp === '' ? '– kg' : (parseWeightNumber(wDisp) === 0 ? '0 kg' : wDisp + ' kg');
             const rLabel = s.reps !== '' ? String(s.reps) : '–';
             return escapeHtml(wLabel + ' × ' + rLabel);
           });
@@ -3456,7 +3474,7 @@
                   'class="set-input ' + wInputCls + '" ' +
                   'data-action="edit-weight" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '" ' +
                   'value="' + escapeHtml(setObj.weight) + '" ' +
-                  'placeholder="' + (ex.id === 'pullups' ? '0' : 'kg') + '" ' +
+                  'placeholder="' + (isBodyweightExercise(ex) ? '0' : 'kg') + '" ' +
                   'aria-label="Vikt i kg för set ' + (idx + 1) + '" />' +
                 '<span class="field-suffix ' + (prog.weightUp ? 'progressed' : '') + '">' +
                   (prog.weightUp ? '↑' : 'kg') +
@@ -3822,16 +3840,17 @@
           const normalizedSets = doneSets.map(function (s) {
             const wNum = parseWeightNumber(s.weight);
             const rNum = parseRepsNumber(s.reps);
-            const cleanW = Number.isNaN(wNum) ? 0 : wNum;
+            const normalizedWeight = normalizeSavedWeight(s.weight, ex);
+            const cleanW = parseWeightNumber(normalizedWeight);
             const cleanR = Number.isNaN(rNum) ? 0 : rNum;
 
-            if (cleanW > 0 && cleanR > 0) {
+            if (!Number.isNaN(cleanW) && cleanW > 0 && cleanR > 0) {
               totalVolumeKg += cleanW * cleanR;
             }
             completedSetCount += 1;
 
             return {
-              weight: formatDisplayWeight(cleanW),
+              weight: normalizedWeight,
               reps: cleanR > 0 ? String(cleanR) : String(s.reps || '')
             };
           });
@@ -3927,7 +3946,8 @@
           if (isOpen && Array.isArray(entry.exercises)) {
             const exBlocks = entry.exercises.map(function (exItem) {
               const pills = (exItem.sets || []).map(function (s, idx) {
-                const wText = formatDisplayWeight(s.weight) || '0';
+                const wValue = formatDisplayWeight(s.weight);
+                const wText = wValue === '' ? '–' : wValue;
                 const rText = s.reps || '–';
                 return (
                   '<span class="hist-pill">' +
