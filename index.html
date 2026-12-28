@@ -2158,6 +2158,33 @@
       let viewSaveTimerId = null;
       let sessionClockIntervalId = null;
 
+      const GENERIC_CUSTOM_TIP = 'Egen övning – använd kontrollerad teknik som passar din träning.';
+
+      function goalFromSetsReps(setsReps) {
+        return String(setsReps || '').replace(/\s*set\b/, '').replace(/\s*reps\b/, '').trim();
+      }
+
+      function defaultsFromSetsReps(setsReps) {
+        const match = String(setsReps || '').match(/(\d+)(?:–\d+)?\s*set\s*×\s*(\d+)(?:–(\d+))?/);
+        if (!match) return { sets: 3, reps: 10 };
+        const low = Number(match[2]);
+        const high = match[3] ? Number(match[3]) : low;
+        return { sets: Number(match[1]), reps: Math.round((low + high) / 2) };
+      }
+
+      function resolveCustomTips(item, bankItem) {
+        const saved = typeof item.tips === 'string' ? item.tips.trim().slice(0, 500) : '';
+        if (saved && saved !== GENERIC_CUSTOM_TIP) return saved;
+        return bankItem ? bankItem.execution : GENERIC_CUSTOM_TIP;
+      }
+
+      function resolveCustomGoal(item, bankItem, defaultSets, defaultReps) {
+        const saved = typeof item.goal === 'string' ? item.goal.trim().slice(0, 40) : '';
+        if (saved.includes('–')) return saved;
+        if (bankItem) return goalFromSetsReps(bankItem.setsReps);
+        return saved || (defaultSets + ' × ' + defaultReps);
+      }
+
       let customExercises = loadCustomExercises();
       let routines = loadRoutines();
       let activeRoutineId = loadActiveRoutineId();
@@ -2463,6 +2490,8 @@
           Object.keys(item).forEach(function (key) {
             if (knownExerciseFields.indexOf(key) === -1) unknownFields[key] = item[key];
           });
+          const bankId = typeof item.bankId === 'string' ? item.bankId : '';
+          const bankItem = bankId ? EXERCISE_BANK.find(function (entry) { return entry.id === bankId; }) : null;
           return {
             id: id,
             order: 100 + index,
@@ -2470,12 +2499,12 @@
             focus: focus,
             priority: false,
             badgeStyle: 'badge-amber',
-            goal: defaultSets + ' × ' + defaultReps,
+            goal: resolveCustomGoal(item, bankItem, defaultSets, defaultReps),
             defaultSets: defaultSets,
             defaultReps: String(defaultReps),
             restSeconds: restSeconds,
             optional: item.optional === true,
-            tips: 'Egen övning – använd kontrollerad teknik som passar din träning.',
+            tips: resolveCustomTips(item, bankItem),
             custom: true,
             bankId: typeof item.bankId === 'string' ? item.bankId : '',
             unknownFields: unknownFields
@@ -2823,7 +2852,7 @@
         const bankItems = EXERCISE_BANK.concat(customExercises.map(function (exercise) {
           return {
             id: exercise.id,
-            category: exercise.focus || 'Egna övningar',
+            category: 'Egna övningar',
             name: exercise.name,
             english: '',
             evidence: 'Egen',
@@ -2856,19 +2885,18 @@
 
       function openExerciseBank() {
         const categorySelect = document.getElementById('exercise-bank-category');
-        if (categorySelect.options.length === 1) {
-          const categories = [];
-          EXERCISE_BANK.concat(customExercises).forEach(function (item) {
-            const itemCategory = item.category || item.focus || 'Egna övningar';
-            if (!categories.includes(itemCategory)) categories.push(itemCategory);
-          });
-          categories.forEach(function (category) {
-            const option = document.createElement('option');
-            option.value = category;
-            option.textContent = category;
-            categorySelect.appendChild(option);
-          });
-        }
+        while (categorySelect.options.length > 1) categorySelect.remove(1);
+        const categories = [];
+        EXERCISE_BANK.forEach(function (item) {
+          if (!categories.includes(item.category)) categories.push(item.category);
+        });
+        if (customExercises.length > 0) categories.push('Egna övningar');
+        categories.forEach(function (category) {
+          const option = document.createElement('option');
+          option.value = category;
+          option.textContent = category;
+          categorySelect.appendChild(option);
+        });
         document.getElementById('exercise-bank-search').value = '';
         categorySelect.value = '';
         renderExerciseBank();
@@ -2892,6 +2920,14 @@
           return;
         }
         activeRoutine.exerciseIds.push(exercise.id);
+        activeRoutine.overrides = activeRoutine.overrides || {};
+        const existingOverride = activeRoutine.overrides[exercise.id] && typeof activeRoutine.overrides[exercise.id] === 'object'
+          ? activeRoutine.overrides[exercise.id]
+          : {};
+        activeRoutine.overrides[exercise.id] = Object.assign({}, existingOverride, {
+          optional: exercise.custom ? exercise.optional === true : false,
+          included: true
+        });
         saveRoutines();
         refreshRoutine();
         if (!draftState.exercises[exercise.id]) {
@@ -2906,30 +2942,34 @@
 
       function addBankExerciseToWorkout(bankItem) {
         if (!bankItem) return;
-        const normalizedName = bankItem.name.trim().toLocaleLowerCase('sv-SE');
-        const existingCustom = customExercises.find(function (item) {
-          return item.id === bankItem.id || item.bankId === bankItem.id ||
-            item.name.trim().toLocaleLowerCase('sv-SE') === normalizedName;
+        const activeRoutine = getActiveRoutine();
+        if (!activeRoutine) return;
+        const alreadyInRoutine = activeRoutine.exerciseIds.some(function (id) {
+          const exercise = BUILTIN_ROUTINE.concat(PASS_B_EXERCISES, customExercises).find(function (item) { return item.id === id; });
+          return exercise && (exercise.id === bankItem.id || exercise.bankId === bankItem.id);
         });
-        if (existingCustom) {
-          addExistingExerciseToWorkout(existingCustom);
+        if (alreadyInRoutine) {
+          showToast('Övningen finns redan i det här upplägget.');
+          closeExerciseDetail();
+          closeExerciseBank();
           return;
         }
-        const existingBuiltin = BUILTIN_ROUTINE.find(function (item) {
-          return item.name.trim().toLocaleLowerCase('sv-SE') === normalizedName;
-        });
-        if (existingBuiltin) {
-          addExistingExerciseToWorkout(existingBuiltin);
+
+        let selected = BUILTIN_ROUTINE.find(function (item) { return item.bankId === bankItem.id; });
+        if (!selected) selected = PASS_B_EXERCISES.find(function (item) { return item.bankId === bankItem.id; });
+        if (!selected) {
+          selected = customExercises.find(function (item) { return item.id === bankItem.id || item.bankId === bankItem.id; });
+        }
+        if (selected) {
+          addExistingExerciseToWorkout(selected);
           return;
         }
+
         if (customExercises.length >= 50) {
           showToast('Högst 50 egna övningar kan sparas.');
           return;
         }
-        const repMatch = String(bankItem.setsReps).match(/×\s*(\d+)/);
-        const setMatch = String(bankItem.setsReps).match(/(\d+)(?:–(\d+))?\s*set/);
-        const defaultReps = repMatch ? Number(repMatch[1]) : 10;
-        const defaultSets = setMatch ? Number(setMatch[1]) : 3;
+        const defaults = defaultsFromSetsReps(bankItem.setsReps);
         const id = createCustomExerciseId();
         const exercise = {
           id: id,
@@ -2938,9 +2978,9 @@
           focus: bankItem.category,
           priority: false,
           badgeStyle: 'badge-amber',
-          goal: defaultSets + ' × ' + defaultReps,
-          defaultSets: defaultSets,
-          defaultReps: String(defaultReps),
+          goal: goalFromSetsReps(bankItem.setsReps),
+          defaultSets: defaults.sets,
+          defaultReps: String(defaults.reps),
           restSeconds: bankItem.restSeconds,
           optional: false,
           tips: bankItem.execution,
@@ -2952,9 +2992,10 @@
           customExercises.pop();
           return;
         }
-        const activeRoutine = getActiveRoutine();
         if (activeRoutine && activeRoutine.exerciseIds.indexOf(id) === -1) {
           activeRoutine.exerciseIds.push(id);
+          activeRoutine.overrides = activeRoutine.overrides || {};
+          activeRoutine.overrides[id] = { optional: false, included: true };
           saveRoutines();
         }
         refreshRoutine();
