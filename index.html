@@ -1481,6 +1481,10 @@
             <button id="rest-pause-btn" type="button" class="rest-btn primary">Pausa</button>
             <button id="rest-skip-btn" type="button" class="rest-btn skip">Hoppa över</button>
           </div>
+          <label class="custom-checkbox" for="rest-notification-toggle" style="margin-top:8px;">
+            <input id="rest-notification-toggle" type="checkbox" />
+            <span>Avisering när vilan är klar</span>
+          </label>
         </div>
       </div>
     </aside>
@@ -1972,6 +1976,8 @@
       const KEY_UNKNOWN_FIELDS = 'op12_axel_drag_backup_unknown_fields_v1';
       const KEY_VIEW_STATE = 'op12_axel_drag_view_state_v1';
       const KEY_DATA_VERSION = 'op12_axel_drag_data_version_v1';
+      const KEY_REST_NOTIFICATION = 'op12_axel_drag_rest_notification_v1';
+      const KEY_REST_TIP = 'op12_axel_drag_rest_tip_v1';
       const STORAGE_DB_NAME = 'op12-axel-drag-local';
       const STORAGE_STORE_NAME = 'app-data';
       const STORAGE_MIGRATION_KEY = '__legacy_localstorage_migrated__';
@@ -1983,7 +1989,9 @@
         KEY_ACTIVE_ROUTINE,
         KEY_UNKNOWN_FIELDS,
         KEY_VIEW_STATE,
-        KEY_DATA_VERSION
+        KEY_DATA_VERSION,
+        KEY_REST_NOTIFICATION,
+        KEY_REST_TIP
       ];
       const storageCache = new Map();
       let storageDatabase = null;
@@ -3211,9 +3219,52 @@
         totalSeconds: 0,
         endAt: 0,
         remainingMsWhenPaused: 0,
-        exerciseName: ''
+        exerciseName: '',
+        signaled: false
       };
       let restTickId = null;
+      let restBackgroundTimeoutId = null;
+      let restNotificationEnabled = appStorage.getItem(KEY_REST_NOTIFICATION) === '1';
+
+      function clearRestBackgroundTimeout() {
+        if (restBackgroundTimeoutId !== null) {
+          window.clearTimeout(restBackgroundTimeoutId);
+          restBackgroundTimeoutId = null;
+        }
+      }
+
+      function showRestNotification() {
+        if (!restNotificationEnabled || restTimer.signaled) return;
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        if (!('serviceWorker' in navigator)) return;
+        restTimer.signaled = true;
+        navigator.serviceWorker.ready.then(function (registration) {
+          if (!registration || typeof registration.showNotification !== 'function') return;
+          registration.showNotification('Vilan är klar', {
+            body: restTimer.exerciseName ? restTimer.exerciseName : 'Fortsätt passet.',
+            tag: 'axel-dragpass-rest',
+            renotify: false
+          }).catch(function (error) {
+            console.error('Kunde inte visa vilavisering.', error);
+          });
+        }).catch(function (error) {
+          console.error('Kunde inte hämta service worker för vilavisering.', error);
+        });
+      }
+
+      function startRestBackgroundTimeout() {
+        clearRestBackgroundTimeout();
+        if (!restTimer.active || restTimer.paused || document.visibilityState === 'visible') return;
+        const remaining = getRestRemainingMs();
+        if (remaining <= 0) {
+          completeRestTimer(true);
+          return;
+        }
+        restBackgroundTimeoutId = window.setTimeout(function () {
+          restBackgroundTimeoutId = null;
+          completeRestTimer(true);
+        }, remaining + 20);
+      }
 
       function startRestTimerTicks() {
         if (restTickId !== null || !restTimer.active || restTimer.paused ||
@@ -3227,6 +3278,7 @@
           return;
         }
         unlockAudio();
+        clearRestBackgroundTimeout();
         if (restTickId) {
           clearInterval(restTickId);
           restTickId = null;
@@ -3238,11 +3290,16 @@
         restTimer.endAt = Date.now() + durationSeconds * 1000;
         restTimer.remainingMsWhenPaused = durationSeconds * 1000;
         restTimer.exerciseName = exerciseName;
+        restTimer.signaled = false;
 
         document.getElementById('rest-timer-wrap').classList.remove('hidden');
         syncRestTimerDisplay();
 
         startRestTimerTicks();
+        if (!wakeLockDesired && appStorage.getItem(KEY_REST_TIP) !== '1') {
+          appStorage.setItem(KEY_REST_TIP, '1');
+          showToast('Tips: slå på Skärm vaken för säker signal.');
+        }
       }
 
       function getRestRemainingMs() {
@@ -3267,19 +3324,35 @@
         document.getElementById('rest-pause-btn').textContent = restTimer.paused ? 'Fortsätt' : 'Pausa';
 
         if (!restTimer.paused && remMs <= 0) {
-          completeRestTimer();
+          const lateMs = Date.now() - restTimer.endAt;
+          if (lateMs > 5000) {
+            restTimer.signaled = true;
+            stopRestTimer(false);
+            showToast('Vilan tog slut för ' + formatElapsedMMSS(Math.floor(lateMs / 1000)) + ' sedan');
+          } else {
+            completeRestTimer();
+          }
         }
       }
 
-      function completeRestTimer() {
-        stopRestTimer();
-        playCompletionChime();
-        triggerHaptic([120, 70, 120]);
-        showToast('Vilan är klar – fortsätt passet!');
+      function completeRestTimer(fromBackground) {
+        if (restTimer.signaled) return;
+        if (fromBackground) {
+          showRestNotification();
+          restTimer.signaled = true;
+          stopRestTimer(false);
+        } else {
+          restTimer.signaled = true;
+          stopRestTimer(false);
+          playCompletionChime();
+          triggerHaptic([120, 70, 120]);
+          showToast('Vilan är klar – fortsätt passet!');
+        }
       }
 
       function adjustRestTimer(deltaSeconds) {
         if (!restTimer.active) return;
+        clearRestBackgroundTimeout();
         const deltaMs = deltaSeconds * 1000;
         if (restTimer.paused) {
           restTimer.remainingMsWhenPaused = Math.max(0, restTimer.remainingMsWhenPaused + deltaMs);
@@ -3299,10 +3372,12 @@
           }
         }
         syncRestTimerDisplay();
+        startRestBackgroundTimeout();
       }
 
       function togglePauseRestTimer() {
         if (!restTimer.active) return;
+        clearRestBackgroundTimeout();
         if (restTimer.paused) {
           restTimer.paused = false;
           restTimer.endAt = Date.now() + restTimer.remainingMsWhenPaused;
@@ -3316,9 +3391,11 @@
           }
         }
         syncRestTimerDisplay();
+        if (!restTimer.paused) startRestBackgroundTimeout();
       }
 
-      function stopRestTimer() {
+      function stopRestTimer(clearAudio) {
+        clearRestBackgroundTimeout();
         if (restTickId) {
           clearInterval(restTickId);
           restTickId = null;
@@ -3332,10 +3409,46 @@
       document.getElementById('rest-plus-btn').addEventListener('click', function () { adjustRestTimer(15); });
       document.getElementById('rest-pause-btn').addEventListener('click', togglePauseRestTimer);
       document.getElementById('rest-skip-btn').addEventListener('click', stopRestTimer);
+      const restNotificationToggle = document.getElementById('rest-notification-toggle');
+      restNotificationToggle.checked = restNotificationEnabled;
+      restNotificationToggle.addEventListener('change', function () {
+        if (!restNotificationToggle.checked) {
+          restNotificationEnabled = false;
+          appStorage.setItem(KEY_REST_NOTIFICATION, '0');
+          return;
+        }
+        if (!('Notification' in window)) {
+          restNotificationToggle.checked = false;
+          showToast('Aviseringar stöds inte i denna webbläsare.');
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          restNotificationEnabled = true;
+          appStorage.setItem(KEY_REST_NOTIFICATION, '1');
+          return;
+        }
+        if (Notification.permission === 'denied') {
+          restNotificationToggle.checked = false;
+          restNotificationEnabled = false;
+          appStorage.setItem(KEY_REST_NOTIFICATION, '0');
+          showToast('Aviseringar är nekade i webbläsarens inställningar.');
+          return;
+        }
+        Notification.requestPermission().then(function (permission) {
+          restNotificationEnabled = permission === 'granted';
+          restNotificationToggle.checked = restNotificationEnabled;
+          appStorage.setItem(KEY_REST_NOTIFICATION, restNotificationEnabled ? '1' : '0');
+        }).catch(function () {
+          restNotificationToggle.checked = false;
+          restNotificationEnabled = false;
+          appStorage.setItem(KEY_REST_NOTIFICATION, '0');
+        });
+      });
 
       // Låt wall-clock-timern gå i bakgrunden utan ett aktivt intervall.
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') {
+          clearRestBackgroundTimeout();
           syncRestTimerDisplay();
           startRestTimerTicks();
           if (draftState.sessionStartedAt) startSessionClock();
@@ -3344,6 +3457,7 @@
           }
         } else {
           flushAppState();
+          startRestBackgroundTimeout();
           if (restTickId !== null) {
             window.clearInterval(restTickId);
             restTickId = null;
