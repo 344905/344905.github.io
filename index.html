@@ -1140,6 +1140,13 @@
       font-size: 1rem;
     }
 
+    .custom-field-help {
+      margin: -2px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
     .custom-field-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1302,6 +1309,19 @@
       padding: 10px;
     }
 
+    .routine-picker {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .routine-picker label {
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
     .routine-select {
       width: 100%;
       min-height: 48px;
@@ -1344,12 +1364,12 @@
 
       .routine-actions {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .routine-action-btn {
         min-width: 0;
-        padding: 0 6px;
+        padding: 0 8px;
       }
 
       .custom-exercise-bar {
@@ -1410,12 +1430,15 @@
     <!-- Flik 1: Passet -->
     <main id="panel-workout" class="view-panel">
       <section class="routine-bar" aria-label="Träningsupplägg">
-        <select id="routine-select" class="routine-select" aria-label="Välj träningsupplägg"></select>
+        <div class="routine-picker">
+          <label for="routine-select">Träningsupplägg</label>
+          <select id="routine-select" class="routine-select" aria-label="Välj träningsupplägg"></select>
+        </div>
         <div class="routine-actions">
-          <button id="routine-new-btn" type="button" class="routine-action-btn" title="Nytt upplägg">Ny</button>
-          <button id="routine-rename-btn" type="button" class="routine-action-btn" title="Byt namn">Namn</button>
-          <button id="routine-duplicate-btn" type="button" class="routine-action-btn" title="Duplicera upplägg">Kopiera</button>
-          <button id="routine-delete-btn" type="button" class="routine-action-btn danger" title="Ta bort upplägg">Ta bort</button>
+          <button id="routine-new-btn" type="button" class="routine-action-btn" title="Skapa ett nytt träningsupplägg">Nytt upplägg</button>
+          <button id="routine-rename-btn" type="button" class="routine-action-btn" title="Byt namn på valt träningsupplägg">Byt namn</button>
+          <button id="routine-duplicate-btn" type="button" class="routine-action-btn" title="Skapa en kopia av valt träningsupplägg">Kopiera</button>
+          <button id="routine-delete-btn" type="button" class="routine-action-btn danger" title="Ta bort valt träningsupplägg">Ta bort</button>
         </div>
       </section>
       <div class="custom-exercise-bar">
@@ -1513,9 +1536,10 @@
             <label for="routine-name-input">Namn</label>
             <input id="routine-name-input" type="text" maxlength="60" required autocomplete="off" placeholder="Ex. Ryggpass" />
           </div>
+          <p id="routine-name-help" class="custom-field-help"></p>
           <div class="modal-btns">
             <button id="routine-name-cancel-btn" type="button" class="modal-btn cancel">Avbryt</button>
-            <button type="submit" class="modal-btn" style="background:var(--emerald);color:#052e16;">Spara</button>
+            <button id="routine-name-submit-btn" type="submit" class="modal-btn" style="background:var(--emerald);color:#052e16;">Spara</button>
           </div>
         </form>
       </div>
@@ -2755,9 +2779,23 @@
         routineNameMode = mode;
         const routine = getActiveRoutine();
         document.getElementById('routine-name-heading').textContent =
-          mode === 'rename' ? 'Byt namn på upplägg' : 'Nytt träningsupplägg';
+          mode === 'rename' ? 'Byt namn på upplägg' :
+          mode === 'duplicate' ? 'Kopiera träningsupplägg' :
+          'Skapa nytt träningsupplägg';
         document.getElementById('routine-name-input').value =
-          mode === 'rename' && routine ? routine.name : '';
+          mode === 'rename' && routine ? routine.name :
+          mode === 'duplicate' && routine ? (routine.name + ' – kopia').slice(0, 60) :
+          '';
+        document.getElementById('routine-name-help').textContent =
+          mode === 'rename'
+            ? 'Endast namnet ändras. Övningar, inställningar och sparad historik påverkas inte.'
+            : mode === 'duplicate'
+              ? 'Originalet lämnas kvar. Kopian får samma övningar och inställningar, men ett nytt passutkast.'
+              : 'Det nya upplägget börjar utan övningar. Du kan lägga till dem från övningsbanken eller redigera upplägget.';
+        document.getElementById('routine-name-submit-btn').textContent =
+          mode === 'rename' ? 'Spara nytt namn' :
+          mode === 'duplicate' ? 'Skapa kopia' :
+          'Skapa upplägg';
         openManagedModal(
           document.getElementById('routine-name-modal-overlay'),
           document.getElementById('routine-name-input')
@@ -4740,30 +4778,11 @@
         openRoutineNameModal('rename');
       });
       document.getElementById('routine-duplicate-btn').addEventListener('click', function () {
-        const source = getActiveRoutine();
-        if (!source) return;
         if (routines.length >= 100) {
           showToast('Högst 100 träningsupplägg kan sparas.');
           return;
         }
-        const duplicate = {
-          id: createRoutineId(),
-          name: source.name + ' (kopia)',
-          exerciseIds: source.exerciseIds.slice(),
-          overrides: JSON.parse(JSON.stringify(source.overrides || {})),
-          draft: null,
-          unknownFields: source.unknownFields ? JSON.parse(JSON.stringify(source.unknownFields)) : {}
-        };
-        routines.push(duplicate);
-        activeRoutineId = duplicate.id;
-        saveRoutines();
-        saveActiveRoutineId();
-        refreshRoutine();
-        draftState = buildFreshDraft(true);
-        saveDraft();
-        renderRoutineSelect();
-        renderWorkoutPanel();
-        showToast('Träningsupplägg kopierat.');
+        openRoutineNameModal('duplicate');
       });
       document.getElementById('routine-delete-btn').addEventListener('click', function () {
         const routine = getActiveRoutine();
@@ -4804,6 +4823,23 @@
         if (routineNameMode === 'rename') {
           const routine = getActiveRoutine();
           if (routine) routine.name = name.slice(0, 60);
+        } else if (routineNameMode === 'duplicate') {
+          const source = getActiveRoutine();
+          if (!source) {
+            closeRoutineNameModal();
+            return;
+          }
+          const duplicate = {
+            id: createRoutineId(),
+            name: name.slice(0, 60),
+            exerciseIds: source.exerciseIds.slice(),
+            overrides: JSON.parse(JSON.stringify(source.overrides || {})),
+            draft: null,
+            unknownFields: source.unknownFields ? JSON.parse(JSON.stringify(source.unknownFields)) : {}
+          };
+          routines.push(duplicate);
+          activeRoutineId = duplicate.id;
+          draftState = buildFreshDraft(true);
         } else {
           if (routines.length >= 100) {
             showToast('Högst 100 träningsupplägg kan sparas.');
@@ -4828,7 +4864,11 @@
         closeRoutineNameModal();
         renderRoutineSelect();
         renderWorkoutPanel();
-        showToast(routineNameMode === 'rename' ? 'Namn uppdaterat.' : 'Nytt träningsupplägg skapat.');
+        showToast(
+          routineNameMode === 'rename' ? 'Namn uppdaterat.' :
+          routineNameMode === 'duplicate' ? 'Kopia skapad.' :
+          'Nytt träningsupplägg skapat.'
+        );
       });
 
       document.getElementById('custom-exercise-form').addEventListener('submit', function (e) {

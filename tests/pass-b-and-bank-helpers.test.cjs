@@ -30,6 +30,14 @@ function loadBankHelpers() {
   return context;
 }
 
+test('routine menu copy explains the copy action and uses mobile-friendly labels', function () {
+  assert.match(html, /Nytt upplägg/);
+  assert.match(html, /Byt namn/);
+  assert.match(html, /Kopiera<\/button>/);
+  assert.match(html, /Originalet lämnas kvar/);
+  assert.match(html, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+});
+
 test('remapPassBIds maps imported IDs and is idempotent', function () {
   const context = loadPassBRemap();
   const state = {
