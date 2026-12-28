@@ -1884,6 +1884,66 @@
         }
       ];
 
+      const PASS_B_EXERCISES = [
+        { id:'passb-latsdrag', order:1, name:'Latsdrag i kabel (medelbrett överhandsgrepp)', focus:'Rygg / Lats', priority:false, badgeStyle:'badge-focus', goal:'3 × 6–10', defaultSets:3, defaultReps:'8', restSeconds:120, optional:false, bankId:'bank-lat-pulldown', tips:'Dra stången mot övre bröstet och håll axlarna borta från öronen. Saknas sits med lårstöd: sitt på bänken eller stå på knä under kabeln.' },
+        { id:'passb-rodd-hantlar', order:4, name:'Bröststödd rodd med hantlar (lutande bänk)', focus:'Övre rygg / Skulderblad', priority:false, badgeStyle:'badge-focus', goal:'3 × 10–12', defaultSets:3, defaultReps:'11', restSeconds:105, optional:false, bankId:'bank-chest-supported-row', tips:'Bänk i 30–45°. Låt skulderbladen glida isär i botten och kläm ihop dem kontrollerat i toppen. Ligg kvar inför Kelso shrugs.' },
+        { id:'passb-kelso-hantlar', order:5, name:'Kelso shrugs med hantlar (samma bänk direkt efter)', focus:'Skulderblad (romboider / mellersta traps)', priority:false, badgeStyle:'badge-focus', goal:'3 × 12–15', defaultSets:3, defaultReps:'14', restSeconds:75, optional:false, bankId:'bank-kelso-shrug', tips:'Håll armarna raka och dra skulderbladen bakåt och lätt nedåt, aldrig mot öronen. Pausa en sekund i toppen.' },
+        { id:'passb-raka-latsdrag', order:6, name:'Raka latsdrag i kabel', focus:'Rygg / Lats', priority:false, badgeStyle:'badge-focus', goal:'3 × 12–15', defaultSets:3, defaultReps:'14', restSeconds:75, optional:false, bankId:'bank-straight-arm-pulldown', tips:'Håll lätt böj i armarna och tryck stången mot låren utan att böja mer i armbågen.' }
+      ];
+
+      const PASS_B_ROUTINE_ID = 'routine_pass_b_kabel';
+
+      function createPassBRoutine() {
+        return {
+          id: PASS_B_ROUTINE_ID,
+          name: 'Pass B: bänk, hantlar, kabel',
+          exerciseIds: ['passb-latsdrag', 'broststodda-hantellyft', 'sidolyft-kabel', 'passb-rodd-hantlar', 'passb-kelso-hantlar', 'passb-raka-latsdrag', 'bicepscurl-fingerrullning', 'bankpress'],
+          overrides: {
+            'broststodda-hantellyft': { optional: false, priority: true, focus: 'Bakre deltoideus (Prioritet)', goal: '4 × 12–15', defaultSets: 4 }
+          },
+          draft: null,
+          unknownFields: {}
+        };
+      }
+
+      const PASS_B_ID_MAP = {
+        custom_passb_latsdrag: 'passb-latsdrag',
+        custom_passb_rodd_hantlar: 'passb-rodd-hantlar',
+        custom_passb_kelso_hantlar: 'passb-kelso-hantlar',
+        custom_passb_raka_latsdrag: 'passb-raka-latsdrag'
+      };
+
+      function remapPassBIds(state) {
+        const next = JSON.parse(JSON.stringify(state));
+        const has = function (obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); };
+        const mapId = function (id) { return has(PASS_B_ID_MAP, id) ? PASS_B_ID_MAP[id] : id; };
+        const mapKeys = function (obj) {
+          const result = {};
+          Object.keys(obj || {}).forEach(function (key) {
+            const target = mapId(key);
+            if (target !== key && has(obj, target)) return;
+            result[target] = obj[key];
+          });
+          return result;
+        };
+        const mapDraft = function (draft) {
+          if (draft && draft.exercises) draft.exercises = mapKeys(draft.exercises);
+          return draft;
+        };
+        next.customExercises = next.customExercises.filter(function (item) { return !has(PASS_B_ID_MAP, item.id); });
+        next.routines.forEach(function (routine) {
+          routine.exerciseIds = routine.exerciseIds.map(mapId).filter(function (id, index, all) { return all.indexOf(id) === index; });
+          routine.overrides = mapKeys(routine.overrides);
+          mapDraft(routine.draft);
+        });
+        next.history.forEach(function (entry) {
+          if (!entry || !Array.isArray(entry.exercises)) return;
+          entry.exercises.forEach(function (exercise) { if (exercise) exercise.id = mapId(exercise.id); });
+        });
+        mapDraft(next.draft);
+        return next;
+      }
+
       const KEY_DRAFT = 'op12_axel_drag_draft_v1';
       const KEY_HISTORY = 'op12_axel_drag_history_v1';
       const KEY_CUSTOM_EXERCISES = 'op12_axel_drag_custom_exercises_v1';
@@ -1891,6 +1951,7 @@
       const KEY_ACTIVE_ROUTINE = 'op12_axel_drag_active_routine_v1';
       const KEY_UNKNOWN_FIELDS = 'op12_axel_drag_backup_unknown_fields_v1';
       const KEY_VIEW_STATE = 'op12_axel_drag_view_state_v1';
+      const KEY_DATA_VERSION = 'op12_axel_drag_data_version_v1';
       const STORAGE_DB_NAME = 'op12-axel-drag-local';
       const STORAGE_STORE_NAME = 'app-data';
       const STORAGE_MIGRATION_KEY = '__legacy_localstorage_migrated__';
@@ -1901,7 +1962,8 @@
         KEY_ROUTINES,
         KEY_ACTIVE_ROUTINE,
         KEY_UNKNOWN_FIELDS,
-        KEY_VIEW_STATE
+        KEY_VIEW_STATE,
+        KEY_DATA_VERSION
       ];
       const storageCache = new Map();
       let storageDatabase = null;
@@ -2099,7 +2161,7 @@
       let activeRoutineId = loadActiveRoutineId();
       let ROUTINE = getRoutineExerciseList();
       let historyList = loadHistory();
-      let draftState = loadDraft();
+      let draftState = null;
       let expandedTips = {};
       let expandedHistory = {};
       let modalConfirmCallback = null;
@@ -2108,6 +2170,38 @@
       let backupImportTrigger = null;
       let toastTimerId = null;
       let importedUnknownFields = loadImportedUnknownFields();
+
+      try {
+        const rawDraft = appStorage.getItem(KEY_DRAFT);
+        let parsedDraft = null;
+        try { parsedDraft = rawDraft ? JSON.parse(rawDraft) : null; } catch (draftError) { parsedDraft = null; }
+        const dataVersion = Number(appStorage.getItem(KEY_DATA_VERSION) || 0);
+        const state = remapPassBIds({
+          customExercises: customExercises,
+          routines: routines,
+          activeRoutineId: activeRoutineId,
+          history: historyList,
+          draft: parsedDraft
+        });
+        customExercises = state.customExercises;
+        routines = state.routines;
+        activeRoutineId = state.activeRoutineId;
+        historyList = state.history;
+        if (routines.length < 100 && dataVersion < 1 && !routines.some(function (routine) { return routine.id === PASS_B_ROUTINE_ID; })) {
+          routines.push(createPassBRoutine());
+        }
+        appStorage.setItem(KEY_CUSTOM_EXERCISES, JSON.stringify(customExercises));
+        appStorage.setItem(KEY_ROUTINES, JSON.stringify(routines));
+        appStorage.setItem(KEY_ACTIVE_ROUTINE, activeRoutineId);
+        appStorage.setItem(KEY_HISTORY, JSON.stringify(historyList));
+        appStorage.setItem(KEY_DRAFT, JSON.stringify(state.draft));
+        appStorage.setItem(KEY_DATA_VERSION, '1');
+        refreshRoutine();
+      } catch (migrationError) {
+        console.error('Pass B-migreringen kunde inte köras.', migrationError);
+        refreshRoutine();
+      }
+      draftState = loadDraft();
 
       function getTopModal() {
         const visible = Array.from(document.querySelectorAll('.modal-overlay')).filter(function (overlay) {
@@ -2545,8 +2639,8 @@
 
       function getRoutineExerciseList() {
         const routine = getActiveRoutine();
-        if (!routine) return BUILTIN_ROUTINE.concat(customExercises);
-        const available = BUILTIN_ROUTINE.concat(customExercises);
+        if (!routine) return BUILTIN_ROUTINE.concat(PASS_B_EXERCISES, customExercises);
+        const available = BUILTIN_ROUTINE.concat(PASS_B_EXERCISES, customExercises);
         const exerciseIds = Array.isArray(routine.exerciseIds) ? routine.exerciseIds : [];
         const overrides = routine.overrides || {};
         return exerciseIds.map(function (exerciseId) {
@@ -2555,8 +2649,9 @@
           const clone = Object.assign({}, source);
           const override = overrides[exerciseId];
           if (override && typeof override === 'object') {
-            ['name', 'focus', 'goal', 'defaultSets', 'defaultReps', 'restSeconds', 'optional'].forEach(function (field) {
+            ['name', 'focus', 'goal', 'defaultSets', 'defaultReps', 'restSeconds', 'optional', 'priority'].forEach(function (field) {
               if (!Object.prototype.hasOwnProperty.call(override, field)) return;
+              if ((field === 'optional' || field === 'priority') && typeof override[field] !== 'boolean') return;
               if (field === 'restSeconds') {
                 const restSeconds = Number(override[field]);
                 if (Number.isFinite(restSeconds) && restSeconds >= 0 && restSeconds <= 3600) {
@@ -4009,7 +4104,7 @@
         status.textContent = 'Sparar importerad data…';
         status.classList.remove('hidden');
 
-        const storageKeys = [KEY_HISTORY, KEY_CUSTOM_EXERCISES, KEY_ROUTINES, KEY_ACTIVE_ROUTINE, KEY_DRAFT, KEY_UNKNOWN_FIELDS];
+        const storageKeys = [KEY_HISTORY, KEY_CUSTOM_EXERCISES, KEY_ROUTINES, KEY_ACTIVE_ROUTINE, KEY_DRAFT, KEY_UNKNOWN_FIELDS, KEY_DATA_VERSION];
         const previousStorage = new Map(storageKeys.map(function (key) { return [key, appStorage.getItem(key)]; }));
         const previousState = {
           historyList: historyList,
@@ -4074,6 +4169,22 @@
             draftState = normalizeDraft(plan.draft || (activeRoutine && activeRoutine.draft));
           }
           if (activeRoutine) activeRoutine.draft = draftState;
+
+          const remappedImport = remapPassBIds({
+            history: historyList,
+            customExercises: customExercises,
+            routines: routines,
+            activeRoutineId: activeRoutineId,
+            draft: draftState
+          });
+          historyList = remappedImport.history;
+          customExercises = remappedImport.customExercises;
+          routines = remappedImport.routines;
+          activeRoutineId = remappedImport.activeRoutineId;
+          draftState = remappedImport.draft ? normalizeDraft(remappedImport.draft) : draftState;
+          refreshRoutine();
+          const remappedActiveRoutine = getActiveRoutine();
+          if (remappedActiveRoutine) remappedActiveRoutine.draft = draftState;
 
           appStorage.setItem(KEY_HISTORY, JSON.stringify(historyList));
           appStorage.setItem(KEY_CUSTOM_EXERCISES, JSON.stringify(customExercises));
