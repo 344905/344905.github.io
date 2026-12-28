@@ -1420,6 +1420,7 @@
       </section>
       <div class="custom-exercise-bar">
         <button id="btn-open-exercise-bank" type="button" class="custom-exercise-btn">Övningsbank</button>
+        <button id="btn-edit-routine" type="button" class="custom-exercise-btn" aria-pressed="false">Redigera</button>
         <button id="btn-add-custom-exercise" type="button" class="custom-exercise-btn">+ Lägg till egen övning</button>
       </div>
       <div id="core-exercises-container" style="display:flex;flex-direction:column;gap:14px;"></div>
@@ -1542,6 +1543,7 @@
         <div class="modal-btns">
           <button id="exercise-detail-close-btn" type="button" class="modal-btn cancel">Stäng</button>
           <button id="exercise-detail-add-btn" type="button" class="modal-btn" style="background:var(--emerald);color:#052e16;">Lägg till i passet</button>
+          <button id="exercise-detail-delete-btn" type="button" class="modal-btn danger hidden">Radera egen övning permanent</button>
         </div>
       </div>
     </div>
@@ -2169,6 +2171,7 @@
       let pendingBackupImport = null;
       let backupImportTrigger = null;
       let toastTimerId = null;
+      let routineEditMode = false;
       let importedUnknownFields = loadImportedUnknownFields();
 
       try {
@@ -2781,11 +2784,13 @@
       }
 
       let detailAddBankExercise = null;
+      let detailPermanentDeleteExercise = null;
 
       function openExerciseDetail(exercise, allowAddFromBank) {
         const detail = getExerciseDetail(exercise);
         if (!detail) return;
         detailAddBankExercise = allowAddFromBank ? exercise : null;
+        detailPermanentDeleteExercise = exercise && exercise.custom ? exercise : null;
         document.getElementById('exercise-detail-name').textContent = detail.name;
         document.getElementById('exercise-detail-english').textContent =
           (detail.english ? detail.english + ' · ' : '') + detail.evidence;
@@ -2799,6 +2804,7 @@
           '<div class="detail-section"><h4>Set &amp; reps</h4><p>' + escapeHtml(detail.setsReps) + ' · Vila: ' + escapeHtml(formatRestHuman(detail.restSeconds || 75)) + '</p></div>';
         const addBtn = document.getElementById('exercise-detail-add-btn');
         addBtn.classList.toggle('hidden', !allowAddFromBank);
+        document.getElementById('exercise-detail-delete-btn').classList.toggle('hidden', !detailPermanentDeleteExercise);
         openManagedModal(
           document.getElementById('exercise-detail-modal-overlay'),
           document.getElementById('exercise-detail-name')
@@ -2808,6 +2814,7 @@
       function closeExerciseDetail() {
         closeManagedModal(document.getElementById('exercise-detail-modal-overlay'));
         detailAddBankExercise = null;
+        detailPermanentDeleteExercise = null;
       }
 
       function renderExerciseBank() {
@@ -3348,6 +3355,31 @@
       /**
        * Bygg HTML för ett aktivt övningskort
        */
+      function renderRoutineEditControls(ex) {
+        const routine = getActiveRoutine();
+        if (!routine) return '';
+        const groupIds = routine.exerciseIds.filter(function (id) {
+          const item = ROUTINE.find(function (candidate) { return candidate.id === id; });
+          return item && !!item.optional === !!ex.optional;
+        });
+        const position = groupIds.indexOf(ex.id);
+        const name = ex.name;
+        return (
+          '<div class="routine-edit-controls">' +
+            '<button type="button" class="routine-action-btn" data-action="move-routine-exercise" data-ex="' + escapeHtml(ex.id) + '" data-direction="-1" ' +
+              'aria-label="Flytta upp ' + escapeHtml(name) + '"' + (position <= 0 ? ' disabled' : '') + '>Flytta upp</button>' +
+            '<button type="button" class="routine-action-btn" data-action="move-routine-exercise" data-ex="' + escapeHtml(ex.id) + '" data-direction="1" ' +
+              'aria-label="Flytta ned ' + escapeHtml(name) + '"' + (position < 0 || position >= groupIds.length - 1 ? ' disabled' : '') + '>Flytta ned</button>' +
+            '<button type="button" class="routine-action-btn" data-action="toggle-routine-optional" data-ex="' + escapeHtml(ex.id) + '" ' +
+              'aria-label="' + (ex.optional ? 'Gör ordinarie ' : 'Gör valfri ') + escapeHtml(name) + '">' +
+              (ex.optional ? 'Gör ordinarie' : 'Gör valfri') +
+            '</button>' +
+            '<button type="button" class="routine-action-btn danger" data-action="remove-routine-exercise" data-ex="' + escapeHtml(ex.id) + '" ' +
+              'aria-label="Ta bort ur upplägget ' + escapeHtml(name) + '">Ta bort ur upplägget</button>' +
+          '</div>'
+        );
+      }
+
       function renderExerciseCard(ex) {
         const st = draftState.exercises[ex.id];
         const prevSets = getLatestSavedSets(ex.id);
@@ -3430,11 +3462,10 @@
               '</div>' +
               '<div class="card-action-row">' +
                 '<button type="button" class="exercise-info-btn" data-action="exercise-info" data-ex="' + escapeHtml(ex.id) + '">Info</button>' +
-                (ex.custom
-                  ? '<button type="button" class="custom-delete-btn" data-action="delete-custom" data-ex="' + escapeHtml(ex.id) + '">Ta bort</button>'
-                  : (ex.optional
-                    ? '<button type="button" class="opt-toggle-btn" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">Dölj</button>'
-                    : '')) +
+                (ex.optional && !routineEditMode
+                  ? '<button type="button" class="opt-toggle-btn" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">Dölj</button>'
+                  : '') +
+                (routineEditMode ? renderRoutineEditControls(ex) : '') +
               '</div>' +
             '</div>' +
 
@@ -3482,6 +3513,14 @@
         const coreContainer = document.getElementById('core-exercises-container');
         const optContainer = document.getElementById('optional-exercises-container');
 
+        if (ROUTINE.length === 0) {
+          coreContainer.innerHTML = '<div class="optional-inactive-card">Upplägget är tomt. Lägg till övningar från Övningsbanken.</div>';
+          optContainer.innerHTML = '';
+          refreshHeaderProgress();
+          updateElapsedSessionClock();
+          return;
+        }
+
         coreContainer.innerHTML = ROUTINE
           .filter(function (ex) { return !ex.optional; })
           .map(renderExerciseCard)
@@ -3507,12 +3546,11 @@
                 '</div>' +
                 '<div class="optional-card-actions">' +
                   '<button type="button" class="exercise-info-btn" data-action="exercise-info" data-ex="' + escapeHtml(ex.id) + '">Info</button>' +
-                  (ex.custom
-                    ? '<button type="button" class="custom-delete-btn" data-action="delete-custom" data-ex="' + escapeHtml(ex.id) + '">Ta bort</button>'
-                    : '') +
-                  '<button type="button" class="opt-toggle-btn include" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">' +
-                    '+ Lägg till' +
-                  '</button>' +
+                  (routineEditMode
+                    ? renderRoutineEditControls(ex)
+                    : '<button type="button" class="opt-toggle-btn include" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">' +
+                        '+ Lägg till' +
+                      '</button>') +
                 '</div>' +
               '</div>'
             );
@@ -3639,37 +3677,85 @@
           renderWorkoutPanel();
         } else if (action === 'exercise-info') {
           openExerciseDetail(ex, false);
-        } else if (action === 'delete-custom') {
-          const customExercise = customExercises.find(function (item) { return item.id === exId; });
-          if (!customExercise) return;
-          openConfirmModal(
-            'Ta bort egen övning?',
-            '"' + customExercise.name + '" tas bort från appen och dagens pass. Sparad historik ändras inte.',
-            'Ta bort',
-            function () {
-              const previousExercises = customExercises;
-              customExercises = customExercises.filter(function (item) { return item.id !== exId; });
-              if (!saveCustomExercises()) {
-                customExercises = previousExercises;
-                return;
-              }
-              customExercises.forEach(function (item, index) { item.order = 100 + index; });
-              routines.forEach(function (routine) {
-                routine.exerciseIds = routine.exerciseIds.filter(function (exerciseId) { return exerciseId !== exId; });
-                if (routine.overrides) delete routine.overrides[exId];
-                if (routine.draft && routine.draft.exercises) delete routine.draft.exercises[exId];
-              });
-              saveRoutines();
-              refreshRoutine();
-              if (draftState.exercises && draftState.exercises[exId]) {
-                delete draftState.exercises[exId];
-                saveDraft();
-              }
-              delete expandedTips[exId];
-              renderWorkoutPanel();
-              showToast('Egen övning borttagen.');
+        } else if (action === 'move-routine-exercise') {
+          const activeRoutine = getActiveRoutine();
+          if (!activeRoutine) return;
+          const groupIds = activeRoutine.exerciseIds.filter(function (id) {
+            const item = ROUTINE.find(function (candidate) { return candidate.id === id; });
+            return item && !!item.optional === !!ex.optional;
+          });
+          const position = groupIds.indexOf(exId);
+          const direction = Number(btn.getAttribute('data-direction'));
+          const neighbor = groupIds[position + direction];
+          if (!neighbor || position < 0) return;
+          const ids = activeRoutine.exerciseIds;
+          const from = ids.indexOf(exId);
+          const to = ids.indexOf(neighbor);
+          if (from < 0 || to < 0) return;
+          ids.splice(from, 1);
+          ids.splice(to, 0, exId);
+          saveRoutines();
+          refreshRoutine();
+          saveDraft();
+          renderWorkoutPanel();
+          window.requestAnimationFrame(function () {
+            const target = Array.from(document.querySelectorAll('#panel-workout button[data-action="move-routine-exercise"]'))
+              .find(function (candidate) { return candidate.getAttribute('data-ex') === exId && candidate.getAttribute('data-direction') === String(direction); });
+            if (target && !target.disabled) target.focus({ preventScroll: true });
+            else {
+              const fallback = document.querySelector('#panel-workout button[data-action="toggle-routine-optional"][data-ex="' + CSS.escape(exId) + '"]');
+              if (fallback) fallback.focus({ preventScroll: true });
             }
-          );
+          });
+        } else if (action === 'toggle-routine-optional') {
+          const activeRoutine = getActiveRoutine();
+          if (!activeRoutine) return;
+          activeRoutine.overrides = activeRoutine.overrides || {};
+          const existing = activeRoutine.overrides[exId] && typeof activeRoutine.overrides[exId] === 'object'
+            ? activeRoutine.overrides[exId]
+            : {};
+          const becomeOptional = !ex.optional;
+          const checked = draftState.exercises[exId] && draftState.exercises[exId].sets
+            ? draftState.exercises[exId].sets.some(function (set) { return set.done; })
+            : false;
+          activeRoutine.overrides[exId] = Object.assign({}, existing, {
+            optional: becomeOptional,
+            included: becomeOptional ? checked : true
+          });
+          if (draftState.exercises[exId]) {
+            draftState.exercises[exId].included = becomeOptional ? checked : true;
+          }
+          saveRoutines();
+          saveDraft();
+          refreshRoutine();
+          renderWorkoutPanel();
+          window.requestAnimationFrame(function () {
+            const target = document.querySelector('#panel-workout button[data-action="toggle-routine-optional"][data-ex="' + CSS.escape(exId) + '"]');
+            if (target) target.focus({ preventScroll: true });
+          });
+        } else if (action === 'remove-routine-exercise') {
+          const activeRoutine = getActiveRoutine();
+          if (!activeRoutine) return;
+          const checked = draftState.exercises[exId] && draftState.exercises[exId].sets
+            ? draftState.exercises[exId].sets.some(function (set) { return set.done; })
+            : false;
+          const removeExercise = function () {
+            activeRoutine.exerciseIds = activeRoutine.exerciseIds.filter(function (id) { return id !== exId; });
+            if (activeRoutine.overrides) delete activeRoutine.overrides[exId];
+            if (activeRoutine.draft && activeRoutine.draft.exercises) delete activeRoutine.draft.exercises[exId];
+            if (draftState.exercises) delete draftState.exercises[exId];
+            saveRoutines();
+            saveDraft();
+            refreshRoutine();
+            renderWorkoutPanel();
+            const fallback = document.getElementById('btn-edit-routine');
+            if (fallback) fallback.focus({ preventScroll: true });
+          };
+          if (checked) {
+            openConfirmModal('Ta bort övningen ur upplägget?', '"' + ex.name + '" har avbockade set i dagens pass. Övningen tas bara bort från detta upplägg.', 'Ta bort ur upplägget', removeExercise);
+          } else {
+            removeExercise();
+          }
         } else if (action === 'toggle-optional') {
           st.included = !st.included;
           saveDraft();
@@ -4372,6 +4458,45 @@
       });
       document.getElementById('exercise-detail-add-btn').addEventListener('click', function () {
         if (detailAddBankExercise) addBankExerciseToWorkout(detailAddBankExercise);
+      });
+      document.getElementById('exercise-detail-delete-btn').addEventListener('click', function () {
+        const exercise = detailPermanentDeleteExercise;
+        if (!exercise) return;
+        const affected = routines.filter(function (routine) { return routine.exerciseIds.indexOf(exercise.id) !== -1; }).length;
+        closeExerciseDetail();
+        openConfirmModal(
+          'Radera egen övning permanent?',
+          '"' + exercise.name + '" tas bort permanent från ' + affected + ' träningsupplägg. Sparad historik finns kvar.',
+          'Radera permanent',
+          function () {
+            const previousExercises = customExercises;
+            customExercises = customExercises.filter(function (item) { return item.id !== exercise.id; });
+            if (!saveCustomExercises()) {
+              customExercises = previousExercises;
+              return;
+            }
+            routines.forEach(function (routine) {
+              routine.exerciseIds = routine.exerciseIds.filter(function (id) { return id !== exercise.id; });
+              if (routine.overrides) delete routine.overrides[exercise.id];
+              if (routine.draft && routine.draft.exercises) delete routine.draft.exercises[exercise.id];
+            });
+            if (draftState.exercises) delete draftState.exercises[exercise.id];
+            saveRoutines();
+            saveDraft();
+            delete expandedTips[exercise.id];
+            refreshRoutine();
+            renderWorkoutPanel();
+            showToast('Egen övning raderad permanent.');
+          }
+        );
+      });
+
+      document.getElementById('btn-edit-routine').addEventListener('click', function () {
+        routineEditMode = !routineEditMode;
+        const button = document.getElementById('btn-edit-routine');
+        button.textContent = routineEditMode ? 'Klar' : 'Redigera';
+        button.setAttribute('aria-pressed', routineEditMode ? 'true' : 'false');
+        renderWorkoutPanel();
       });
 
       document.getElementById('routine-select').addEventListener('change', function (e) {
