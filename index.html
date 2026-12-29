@@ -1720,6 +1720,13 @@
         </div>
         <input id="file-import-input" type="file" accept="application/json,.json" class="hidden" />
       </section>
+      <section class="backup-card" aria-label="Exportera till CSV">
+        <h2 class="backup-title">Exportera till CSV</h2>
+        <p class="backup-desc">All träningshistorik som en CSV-fil, en rad per set. Filen är självförklarande med engelska kolumnnamn och enheter, så du kan ge den direkt till en AI-assistent för analys.</p>
+        <div class="backup-grid">
+          <button id="btn-export-csv" type="button" class="backup-btn export">Ladda ner CSV</button>
+        </div>
+      </section>
 
       <div id="history-entries-container" style="display:flex;flex-direction:column;gap:12px;"></div>
     </main>
@@ -1881,6 +1888,7 @@
   <script src="./backup-import-plan.js"></script>
   <script src="./session-plan.js"></script>
   <script src="./timed-set.js"></script>
+  <script src="./history-csv.js"></script>
   <script>
     (async function () {
       'use strict';
@@ -4683,8 +4691,12 @@
           savedExercises.push(Object.assign({
             id: ex.id,
             name: ex.name,
+            focus: ex.focus,
+            goal: ex.goal,
+            restSeconds: ex.restSeconds,
             sets: normalizedSets
-          }, ex.timed ? { timed: true } : {}));
+          }, ex.timed ? { timed: true } : {},
+          draftState.extraExercises.some(function (extra) { return extra.id === ex.id; }) ? { sessionOnly: true } : {}));
         });
 
         if (completedSetCount === 0) {
@@ -4698,11 +4710,13 @@
           ? Math.max(0, Math.floor((nowMs - draftState.sessionStartedAt) / 1000))
           : 0;
 
+        const activeRoutineForRecord = getActiveRoutine();
         const record = {
           id: 'w_' + nowMs,
           timestamp: nowMs,
           dateStr: dt.dateStr,
           timeStr: dt.timeStr,
+          routineName: activeRoutineForRecord && activeRoutineForRecord.name ? String(activeRoutineForRecord.name).slice(0, 80) : '',
           durationSec: durationSec,
           totalSets: completedSetCount,
           totalVolumeKg: Math.round(totalVolumeKg * 10) / 10,
@@ -4901,6 +4915,49 @@
         }
       });
 
+      function resolveCsvMeta(item) {
+        const id = String(item.id || '');
+        const sessionExtras = (draftState && draftState.extraExercises) || [];
+        const def = ROUTINE.concat(customExercises, sessionExtras).find(function (e) { return e.id === id; }) || null;
+        const bankId = (def && def.bankId) || (id.indexOf('session_') === 0 ? id.slice(8) : id);
+        const bank = EXERCISE_BANK.find(function (b) { return b.id === bankId || b.id === id; }) || null;
+        return {
+          english: (bank && bank.english) || (def && def.english) || '',
+          muscleGroup: (bank && bank.category) || '',
+          timed: !!(def && def.timed) || undefined,
+          bodyweight: isBodyweightExercise(def) || !!(bank && bank.bodyweight === true),
+          goal: (def && def.goal) || (bank && bank.setsReps) || '',
+          restSeconds: (def && def.restSeconds !== undefined ? def.restSeconds : bank && bank.restSeconds)
+        };
+      }
+
+      document.getElementById('btn-export-csv').addEventListener('click', function () {
+        if (!historyList.length) {
+          showToast('Ingen historik att exportera än.');
+          return;
+        }
+        try {
+          const dt = format24hDateAndTime(Date.now());
+          const csv = HistoryCsv.buildHistoryCsv(historyList, {
+            parseWeight: parseWeightNumber,
+            parseReps: parseRepsNumber,
+            resolveMeta: resolveCsvMeta
+          });
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'axel-dragpass-traningshistorik-' + dt.dateStr + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('Historik exporterad som CSV.');
+        } catch (err) {
+          showToast('Kunde inte exportera CSV-filen.');
+        }
+      });
+
       // JSON-import
       const fileInput = document.getElementById('file-import-input');
       document.getElementById('btn-import-json').addEventListener('click', function () {
@@ -4976,6 +5033,7 @@
                 const dt = format24hDateAndTime(ts);
                 return {
                   id: String(item.id || ('imp_' + ts + '_' + idx)),
+                  ...(typeof item.routineName === 'string' && item.routineName ? { routineName: item.routineName.slice(0, 80) } : {}),
                   timestamp: ts,
                   dateStr: String(item.dateStr || dt.dateStr),
                   timeStr: dt.timeStr,
@@ -4989,6 +5047,10 @@
                         id: String(exObj.id || ''),
                         name: String(exObj.name || 'Övning'),
                         ...(exObj.timed === true ? { timed: true } : {}),
+                        ...(typeof exObj.focus === 'string' ? { focus: exObj.focus.slice(0, 80) } : {}),
+                        ...(typeof exObj.goal === 'string' ? { goal: exObj.goal.slice(0, 40) } : {}),
+                        ...(Number.isFinite(Number(exObj.restSeconds)) && exObj.restSeconds !== null ? { restSeconds: Math.max(0, Math.min(3600, Number(exObj.restSeconds))) } : {}),
+                        ...(exObj.sessionOnly === true ? { sessionOnly: true } : {}),
                         sets: Array.isArray(exObj.sets)
                           ? exObj.sets.map(function (s) {
                               return {
