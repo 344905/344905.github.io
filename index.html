@@ -224,7 +224,7 @@
     /* Toppflikar */
     .tabs-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1.5fr 1fr;
       gap: 6px;
       background: var(--bg-card);
       padding: 4px;
@@ -833,6 +833,50 @@
       font-size: 0.83rem;
       color: var(--text-secondary);
     }
+
+    /* Analys */
+    .analysis-title { margin: 0 0 4px; font-size: 0.9rem; font-weight: 800; color: #ffffff; }
+    .analysis-sub { margin: 0 0 10px; font-size: 0.76rem; color: var(--text-secondary); }
+    .period-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .period-btn {
+      min-height: 40px; border-radius: var(--radius-ctrl); border: 1px solid var(--border-strong);
+      background: var(--bg-card); color: var(--text-secondary); font-size: 0.82rem; font-weight: 800;
+    }
+    .period-btn.active { background: var(--bg-input); color: #ffffff; border-color: var(--emerald-border); }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-tile { background: var(--bg-input); border-radius: var(--radius-ctrl); padding: 10px 8px; text-align: center; }
+    .stat-value { display: block; font-size: 1.15rem; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+    .stat-label { display: block; margin-top: 2px; font-size: 0.7rem; color: var(--text-secondary); }
+    .chart-svg { display: block; width: 100%; height: auto; }
+    .heatmap-svg { max-width: 100%; }
+    .ch-grid { stroke: var(--border-strong); stroke-width: 1; }
+    .ch-label { fill: var(--text-muted); font-size: 9px; }
+    .ch-line { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    path.ch-s0, path.ch-s1, path.ch-s2, path.ch-s3, path.ch-s4, path.ch-s5, path.ch-s6, path.ch-s7 { fill: none; }
+    .ch-s0 { fill: var(--emerald); stroke: var(--emerald); }
+    .ch-s1 { fill: var(--sky); stroke: var(--sky); }
+    .ch-s2 { fill: var(--amber); stroke: var(--amber); }
+    .ch-s3 { fill: var(--danger); stroke: var(--danger); }
+    .ch-s4 { fill: #a78bfa; stroke: #a78bfa; }
+    .ch-s5 { fill: #f472b6; stroke: #f472b6; }
+    .ch-s6 { fill: #2dd4bf; stroke: #2dd4bf; }
+    .ch-s7 { fill: #94a3b8; stroke: #94a3b8; }
+    rect.ch-s0, rect.ch-s1, rect.ch-s2, rect.ch-s3, rect.ch-s4, rect.ch-s5, rect.ch-s6, rect.ch-s7 { stroke: none; }
+    .ch-h0 { fill: var(--bg-input); }
+    .ch-h2 { fill: var(--emerald-border); }
+    .ch-h3 { fill: var(--emerald); }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 0.74rem; color: var(--text-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    span.ch-s0 { background: var(--emerald); } span.ch-s1 { background: var(--sky); }
+    span.ch-s2 { background: var(--amber); } span.ch-s3 { background: var(--danger); }
+    span.ch-s4 { background: #a78bfa; } span.ch-s5 { background: #f472b6; }
+    span.ch-s6 { background: #2dd4bf; } span.ch-s7 { background: #94a3b8; }
+    .record-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .record-item { display: flex; justify-content: space-between; gap: 10px; font-size: 0.82rem; color: var(--text-secondary); }
+    .record-item strong { color: var(--text-primary); }
+    .analysis-note { margin: 8px 0 0; font-size: 0.72rem; color: var(--text-muted); }
+    #panel-analysis { gap: 12px; }
 
     .history-card {
       background: var(--bg-card);
@@ -1570,7 +1614,7 @@
       .set-ctrl-btn:not(:disabled):active, .backup-title, .backup-btn, .empty-state h3,
       .history-date, .rest-countdown, .rest-btn, .toast-banner, .modal-box h3,
       .custom-field input, .exercise-title-btn, .bank-category, .bank-item-name,
-      .detail-name, .routine-select) { color: var(--text-primary); }
+      .detail-name, .routine-select, .analysis-title, .stat-value, .period-btn.active) { color: var(--text-primary); }
     [data-theme="light"] :is(.tips-panel, .hist-ex-title, .modal-btn.cancel, .detail-section p,
       .routine-action-btn, .hist-pill) { color: var(--text-secondary); }
     [data-theme="light"] :is(.start-exercise-btn) { color: #ffffff; }
@@ -1634,6 +1678,7 @@
           <span>Historik &amp; tema</span>
           <span id="history-count-pill" class="tab-count hidden">0</span>
         </button>
+        <button id="tab-btn-analysis" type="button" class="tab-btn">Analys</button>
       </nav>
     </header>
 
@@ -1730,6 +1775,11 @@
       </section>
 
       <div id="history-entries-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </main>
+
+    <!-- Flik 3: Analys -->
+    <main id="panel-analysis" class="view-panel hidden" aria-label="Träningsanalys">
+      <div id="analysis-root"></div>
     </main>
 
     <!-- Sticky Vilotimer (Wall-Clock baserad) -->
@@ -1890,6 +1940,8 @@
   <script src="./session-plan.js"></script>
   <script src="./timed-set.js"></script>
   <script src="./history-csv.js"></script>
+  <script src="./analytics.js"></script>
+  <script src="./charts.js"></script>
   <script>
     (async function () {
       'use strict';
@@ -2496,7 +2548,7 @@
           const parsed = raw ? JSON.parse(raw) : null;
           if (!parsed || typeof parsed !== 'object') return { tab: 'workout', scrollY: 0 };
           return {
-            tab: parsed.tab === 'history' ? 'history' : 'workout',
+            tab: ['history', 'analysis'].indexOf(parsed.tab) !== -1 ? parsed.tab : 'workout',
             scrollY: Number.isFinite(parsed.scrollY) ? Math.max(0, Math.round(parsed.scrollY)) : 0
           };
         } catch (error) {
@@ -5389,18 +5441,199 @@
         }, 250);
       }
 
-      function switchActiveTab(tabName, preserveScroll) {
-        activeTabName = tabName === 'history' ? 'history' : 'workout';
-        const isWorkout = activeTabName === 'workout';
-        document.getElementById('panel-workout').classList.toggle('hidden', !isWorkout);
-        document.getElementById('panel-history').classList.toggle('hidden', isWorkout);
-        document.getElementById('tab-btn-workout').classList.toggle('active', isWorkout);
-        document.getElementById('tab-btn-history').classList.toggle('active', !isWorkout);
-        document.getElementById('tab-btn-workout').setAttribute('aria-current', isWorkout ? 'page' : 'false');
-        document.getElementById('tab-btn-history').setAttribute('aria-current', isWorkout ? 'false' : 'page');
-        if (!isWorkout) {
-          renderHistoryPanel();
+      /**
+       * Analys-fliken
+       */
+      let analysisPeriod = '12';
+      let analysisExerciseKey = null;
+      const WEEKDAY_LABELS = ['Mån', 'Tis', 'Ons', 'Tors', 'Fre', 'Lör', 'Sön'];
+
+      function shortDay(dateStr) {
+        const parts = String(dateStr).split('-');
+        return Number(parts[2]) + '/' + Number(parts[1]);
+      }
+
+      function formatNumberSv(value) {
+        return Number(value).toLocaleString('sv-SE', { maximumFractionDigits: 1 });
+      }
+
+      function statTile(value, label) {
+        return '<div class="stat-tile"><span class="stat-value">' + escapeHtml(value) + '</span><span class="stat-label">' + escapeHtml(label) + '</span></div>';
+      }
+
+      function analysisCard(title, subtitle, bodyHtml) {
+        return '<section class="backup-card"><h2 class="analysis-title">' + escapeHtml(title) + '</h2>' +
+          (subtitle ? '<p class="analysis-sub">' + escapeHtml(subtitle) + '</p>' : '') + bodyHtml + '</section>';
+      }
+
+      function renderAnalysisPanel() {
+        const root = document.getElementById('analysis-root');
+        if (!root) return;
+        if (historyList.length === 0) {
+          root.innerHTML =
+            '<div class="empty-state"><h3>Ingen analys ännu</h3>' +
+            '<p>Slutför ditt första pass så visas framsteg, personbästa och träningsmönster här.</p></div>';
+          return;
         }
+
+        const today = format24hDateAndTime(Date.now()).dateStr;
+        const weeks = analysisPeriod === 'all' ? null : Number(analysisPeriod);
+        const summary = Analytics.summarize(historyList, {
+          today: today,
+          weeks: weeks,
+          parseWeight: parseWeightNumber,
+          parseReps: parseRepsNumber,
+          resolveMeta: resolveCsvMeta
+        });
+        const periodStart = summary.weeks.length ? summary.weeks[0].weekStart : '0000-00-00';
+        const periodLabel = analysisPeriod === 'all' ? 'all tid' : 'senaste ' + analysisPeriod + ' veckorna';
+
+        const periodBar =
+          '<div class="period-bar" role="group" aria-label="Period">' +
+          [['4', '4 veckor'], ['12', '12 veckor'], ['all', 'Allt']].map(function (item) {
+            return '<button type="button" class="period-btn' + (analysisPeriod === item[0] ? ' active' : '') + '" data-period="' + item[0] +
+              '" aria-pressed="' + (analysisPeriod === item[0] ? 'true' : 'false') + '">' + item[1] + '</button>';
+          }).join('') + '</div>';
+
+        const overview = analysisCard('Översikt', 'Under ' + periodLabel + '.',
+          '<div class="stat-grid">' +
+            statTile(String(summary.totals.sessions), 'pass') +
+            statTile(String(summary.totals.sets), 'set') +
+            statTile(summary.totals.volume >= 10000 ? formatNumberSv(summary.totals.volume / 1000) + ' t' : formatNumberSv(summary.totals.volume) + ' kg', 'volym') +
+            statTile(String(summary.streak.current) + ' v', 'pågående streak') +
+            statTile(String(summary.streak.longest) + ' v', 'längsta streak') +
+            statTile(summary.avgDurationMin ? formatNumberSv(summary.avgDurationMin) + ' min' : '–', 'snittlängd') +
+          '</div><p class="analysis-note">Streak = veckor i rad med minst ett pass. Volym = vikt × reps (tidsövningar ej inräknade).</p>');
+
+        const perWeek = analysisCard('Pass per vecka', 'Antal pass varje vecka (veckor börjar måndag).',
+          Charts.barChart(summary.weeks.map(function (w) { return { label: shortDay(w.weekStart), value: w.sessions }; }),
+            { ariaLabel: 'Pass per vecka', unit: 'pass', integer: true }));
+
+        const volumeCard = analysisCard('Volym per vecka', 'Totalt lyft per vecka i kg.',
+          Charts.barChart(summary.weeks.map(function (w) { return { label: shortDay(w.weekStart), value: w.volume }; }),
+            { ariaLabel: 'Volym per vecka', unit: 'kg', seriesClass: 1 }));
+
+        const recordsHtml = summary.records.length
+          ? '<ul class="record-list">' + summary.records.slice(0, 6).map(function (r) {
+              const value = r.timed ? r.value + ' s' : formatNumberSv(r.value) + ' kg' + (r.reps ? ' × ' + r.reps : '');
+              const prev = r.timed ? r.previous + ' s' : formatNumberSv(r.previous) + ' kg';
+              return '<li class="record-item"><span><strong>' + escapeHtml(r.name) + '</strong> ' + escapeHtml(value) +
+                '</span><span>' + escapeHtml(shortDay(r.date)) + ' · förut ' + escapeHtml(prev) + '</span></li>';
+            }).join('') + '</ul>'
+          : '<p class="analysis-sub">Inga nya personbästa under perioden ännu. Ett personbästa är en tyngre vikt (eller längre tid) än du klarat tidigare.</p>';
+        const records = analysisCard('Personbästa', 'Nya rekord under ' + periodLabel + '.', recordsHtml);
+
+        // Per övning
+        const exercises = summary.exercises;
+        if (!analysisExerciseKey || !exercises.some(function (e) { return e.key === analysisExerciseKey; })) {
+          analysisExerciseKey = exercises.length ? exercises[0].key : null;
+        }
+        let exerciseCard = '';
+        if (analysisExerciseKey) {
+          const selected = exercises.filter(function (e) { return e.key === analysisExerciseKey; })[0];
+          const points = Analytics.exerciseSeries(summary.sessionsAll, analysisExerciseKey)
+            .filter(function (p) { return p.date >= periodStart; });
+          const select =
+            '<select id="analysis-exercise-select" class="routine-select" aria-label="Välj övning">' +
+            exercises.map(function (e) {
+              return '<option value="' + escapeHtml(e.key) + '"' + (e.key === analysisExerciseKey ? ' selected' : '') + '>' +
+                escapeHtml(e.name) + ' (' + e.sessions + ')</option>';
+            }).join('') + '</select>';
+          let chartHtml;
+          if (points.length === 0) {
+            chartHtml = '<p class="analysis-sub">Inga pass med den här övningen under perioden.</p>';
+          } else if (selected.timed) {
+            chartHtml = Charts.lineChart(points.map(function (p) { return shortDay(p.date); }),
+              [{ name: 'Längsta set (s)', values: points.map(function (p) { return p.maxSeconds; }) }],
+              { ariaLabel: 'Längsta set per pass', unit: 's' }) +
+              '<div class="chart-legend"><span class="legend-item"><span class="legend-dot ch-s0"></span>Längsta set (sekunder)</span></div>';
+          } else {
+            chartHtml = Charts.lineChart(points.map(function (p) { return shortDay(p.date); }), [
+              { name: 'Toppvikt', values: points.map(function (p) { return p.topWeight; }) },
+              { name: 'Uppskattad 1RM', values: points.map(function (p) { return p.oneRm || null; }) }
+            ], { ariaLabel: 'Toppvikt och uppskattad 1RM per pass', unit: 'kg' }) +
+            '<div class="chart-legend">' +
+              '<span class="legend-item"><span class="legend-dot ch-s0"></span>Toppvikt (kg)</span>' +
+              '<span class="legend-item"><span class="legend-dot ch-s1"></span>Uppskattad 1RM (kg)</span>' +
+            '</div>' +
+            '<p class="analysis-note">1RM uppskattas med Epleys formel: vikt × (1 + reps / 30).</p>';
+          }
+          exerciseCard = analysisCard('Utveckling per övning', 'Välj övning, siffran är antal pass.', select + '<div style="height:10px"></div>' + chartHtml);
+        }
+
+        // Muskelgrupper
+        const topGroups = summary.muscleGroups.slice(0, 7);
+        const restGroups = summary.muscleGroups.slice(7);
+        const groupSeries = topGroups.map(function (g) { return { name: g.name, values: g.perWeek }; });
+        if (restGroups.length) {
+          groupSeries.push({
+            name: 'Övrigt',
+            values: summary.weeks.map(function (_, i) {
+              return restGroups.reduce(function (sum, g) { return sum + g.perWeek[i]; }, 0);
+            })
+          });
+        }
+        const muscleCard = analysisCard('Muskelgrupper', 'Antal set per muskelgrupp och vecka.',
+          Charts.stackedBarChart(summary.weeks.map(function (w) { return shortDay(w.weekStart); }), groupSeries,
+            { ariaLabel: 'Set per muskelgrupp och vecka', unit: 'set', integer: true }) +
+          '<div class="chart-legend">' + groupSeries.map(function (g, i) {
+            const total = g.values.reduce(function (a, b) { return a + b; }, 0);
+            return '<span class="legend-item"><span class="legend-dot ch-s' + (i % 8) + '"></span>' + escapeHtml(g.name) + ' (' + total + ')</span>';
+          }).join('') + '</div>');
+
+        const weekdayCard = analysisCard('Träningsdagar', 'Vilka veckodagar du tränar mest.',
+          Charts.barChart(summary.weekdayCounts.map(function (n, i) { return { label: WEEKDAY_LABELS[i], value: n }; }),
+            { ariaLabel: 'Pass per veckodag', unit: 'pass', seriesClass: 2, integer: true }));
+
+        const durationCard = summary.durations.length > 1
+          ? analysisCard('Passlängd', 'Minuter per pass.',
+              Charts.lineChart(summary.durations.map(function (d) { return shortDay(d.date); }),
+                [{ name: 'Passlängd', values: summary.durations.map(function (d) { return d.minutes; }) }],
+                { ariaLabel: 'Passlängd i minuter', unit: 'min' }))
+          : '';
+
+        // Kalender: alltid de senaste 12 veckorna
+        const days = {};
+        summary.sessionsAll.forEach(function (s) {
+          const key = Analytics.formatDay(s.dayMs);
+          days[key] = (days[key] || 0) + 1;
+        });
+        const todayMs = Analytics.parseDay(today);
+        const heatStart = Analytics.weekStartMs(todayMs) - 11 * 7 * 86400000;
+        const heatCard = analysisCard('Kalender', 'Tränade dagar de senaste 12 veckorna (måndag överst).',
+          Charts.heatmap(days, heatStart, 12, todayMs));
+
+        root.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px;">' +
+          periodBar + overview + perWeek + volumeCard + records + exerciseCard + muscleCard + weekdayCard + durationCard + heatCard + '</div>';
+      }
+
+      document.getElementById('analysis-root').addEventListener('click', function (e) {
+        const periodBtn = e.target.closest('button[data-period]');
+        if (!periodBtn) return;
+        analysisPeriod = periodBtn.getAttribute('data-period');
+        renderAnalysisPanel();
+        const again = document.querySelector('#analysis-root button[data-period="' + analysisPeriod + '"]');
+        if (again) again.focus({ preventScroll: true });
+      });
+      document.getElementById('analysis-root').addEventListener('change', function (e) {
+        if (e.target.id !== 'analysis-exercise-select') return;
+        analysisExerciseKey = e.target.value;
+        renderAnalysisPanel();
+        const again = document.getElementById('analysis-exercise-select');
+        if (again) again.focus({ preventScroll: true });
+      });
+
+      function switchActiveTab(tabName, preserveScroll) {
+        activeTabName = ['history', 'analysis'].indexOf(tabName) !== -1 ? tabName : 'workout';
+        ['workout', 'history', 'analysis'].forEach(function (name) {
+          const isActive = activeTabName === name;
+          document.getElementById('panel-' + name).classList.toggle('hidden', !isActive);
+          const tabBtn = document.getElementById('tab-btn-' + name);
+          tabBtn.classList.toggle('active', isActive);
+          tabBtn.setAttribute('aria-current', isActive ? 'page' : 'false');
+        });
+        if (activeTabName === 'history') renderHistoryPanel();
+        if (activeTabName === 'analysis') renderAnalysisPanel();
         if (preserveScroll) return;
         saveViewState(0);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5411,6 +5644,9 @@
 
       document.getElementById('tab-btn-workout').addEventListener('click', function () {
         switchActiveTab('workout');
+      });
+      document.getElementById('tab-btn-analysis').addEventListener('click', function () {
+        switchActiveTab('analysis');
       });
       document.getElementById('tab-btn-history').addEventListener('click', function () {
         switchActiveTab('history');

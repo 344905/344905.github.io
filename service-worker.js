@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'axel-dragpass-shell-v11';
+const CACHE_NAME = 'axel-dragpass-shell-v12';
 const APP_ROOT = new URL('./', self.location.href).href;
 const APP_INDEX = new URL('./index.html', self.location.href).href;
 const APP_SHELL = [
@@ -12,7 +12,9 @@ const APP_SHELL = [
   new URL('./backup-import-plan.js', self.location.href).href,
   new URL('./session-plan.js', self.location.href).href,
   new URL('./timed-set.js', self.location.href).href,
-  new URL('./history-csv.js', self.location.href).href
+  new URL('./history-csv.js', self.location.href).href,
+  new URL('./analytics.js', self.location.href).href,
+  new URL('./charts.js', self.location.href).href
 ];
 
 self.addEventListener('install', (event) => {
