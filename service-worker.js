@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'axel-dragpass-shell-v7';
+const CACHE_NAME = 'axel-dragpass-shell-v8';
 const APP_ROOT = new URL('./', self.location.href).href;
 const APP_INDEX = new URL('./index.html', self.location.href).href;
 const APP_SHELL = [
