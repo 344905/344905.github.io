@@ -486,7 +486,7 @@
 
     .set-row {
       display: grid;
-      grid-template-columns: 28px 1fr 1fr 52px;
+      grid-template-columns: 28px 1fr 1fr minmax(52px, auto);
       gap: 8px;
       align-items: center;
       padding: 6px 0;
@@ -581,6 +581,28 @@
       border-color: var(--emerald);
       color: #05070a;
       box-shadow: 0 4px 14px rgba(34, 197, 94, 0.32);
+    }
+
+    .timer-btn {
+      min-width: 52px;
+      height: 48px;
+      padding: 0 10px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--emerald);
+      background: transparent;
+      color: var(--emerald);
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .timer-btn.running {
+      background: var(--emerald);
+      color: #05070a;
     }
 
     /* Snabbkontroller + Set / - Set (48px höjd) */
@@ -1563,8 +1585,9 @@
       .backup-preview-actions .merge) { color: #ffffff; }
 
     .theme-select { width: 100%; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .theme-toggle-chip { font-size: 1.1rem; line-height: 1; padding-left: 12px; padding-right: 12px; }
+    .header-titles { flex: 1 1 0; min-width: 0; }
+    .header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; flex: 0 1 150px; min-width: 0; }
+    .theme-toggle-chip { font-size: 1.1rem; line-height: 1; padding-left: 10px; padding-right: 10px; min-width: 40px; justify-content: center; }
   </style>
 </head>
 <body>
@@ -1572,7 +1595,7 @@
     <!-- Toppheader -->
     <header class="app-header">
       <div class="header-row">
-        <div>
+        <div class="header-titles">
           <h1 class="brand-title">Axel- &amp; Dragpass</h1>
           <div class="brand-meta">
             <span>Deltoideus &amp; Rygg</span>
@@ -1588,6 +1611,7 @@
         </div>
 
         <div class="header-actions">
+          <button id="sound-toggle-btn" type="button" class="wakelock-chip theme-toggle-chip" aria-pressed="true" aria-label="Ljud på" title="Ljud på/av">🔊</button>
           <button id="theme-toggle-btn" type="button" class="wakelock-chip theme-toggle-chip" aria-label="Byt tema" title="Byt tema">◐</button>
           <button id="wakelock-btn" type="button" class="wakelock-chip" aria-pressed="false">
             <span class="wakelock-dot"></span>
@@ -1804,14 +1828,21 @@
             <label for="custom-exercise-focus">Muskelgrupp eller fokus</label>
             <input id="custom-exercise-focus" name="focus" type="text" maxlength="80" required autocomplete="off" placeholder="Ex. Övre rygg" />
           </div>
+          <div class="custom-field">
+            <label for="custom-exercise-type">Typ av övning</label>
+            <select id="custom-exercise-type" name="type" class="routine-select">
+              <option value="reps">Repetitioner</option>
+              <option value="timed">Tid (sekunder)</option>
+            </select>
+          </div>
           <div class="custom-field-row">
             <div class="custom-field">
               <label for="custom-exercise-sets">Startset</label>
               <input id="custom-exercise-sets" name="sets" type="number" min="1" max="12" value="3" required inputmode="numeric" />
             </div>
             <div class="custom-field">
-              <label for="custom-exercise-reps">Reps</label>
-              <input id="custom-exercise-reps" name="reps" type="number" min="1" max="100" value="10" required inputmode="numeric" />
+              <label id="custom-exercise-reps-label" for="custom-exercise-reps">Reps</label>
+              <input id="custom-exercise-reps" name="reps" type="number" min="1" max="3600" value="10" required inputmode="numeric" />
             </div>
             <div class="custom-field">
               <label for="custom-exercise-rest">Vila (s)</label>
@@ -1849,6 +1880,7 @@
   <script src="./storage-write-queue.js"></script>
   <script src="./backup-import-plan.js"></script>
   <script src="./session-plan.js"></script>
+  <script src="./timed-set.js"></script>
   <script>
     (async function () {
       'use strict';
@@ -1991,6 +2023,8 @@
         { id:'bank-kabelcrunch', category:'Mage & Bål', name:'Kabelcrunches', english:'Kneeling Cable Crunch', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'Följer principen om progressiv överbelastning men saknar direkta långtidsstudier.', settings:'Knästående, högsta kabelfäste och rep vid tinningarna.', execution:'Lås höften stilla och rulla bröstkorgen mot bäckenet.', feeling:'Sammandragning i raka magmusklerna, inte höftböjarna.', primary:'Rectus abdominis.', secondary:'Sneda magmuskler.', setsReps:'3 set × 12–15 reps', restSeconds:60 },
         { id:'bank-hanging-leg-raise', category:'Mage & Bål', name:'Hängande benlyft', english:'Hanging Leg Raise', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'EMG-stöd för mage och höftböjare, begränsad hypertrofidata.', settings:'Häng i räcke eller armbågsremmar utan sving.', execution:'Lyft benen och rulla bäckenet tydligt uppåt i toppen.', feeling:'Intensiv ansträngning i nedre magen.', primary:'Rectus abdominis, särskilt nedre delen.', secondary:'Höftböjare och grepp.', setsReps:'3 set × 10–15 reps', restSeconds:60 },
         { id:'bank-deadlift', category:'Helkropp', name:'Marklyft', english:'Conventional Deadlift', evidence:'★★★★☆', evidenceScore:4, evidenceText:'Mycket stark evidens för styrka och hela bakre kedjan.', settings:'Stång på golvet, fötter höftbrett och grepp strax utanför benen.', execution:'Spänn latsen, ta ut glappet i stången och pressa golvet bort, skjut sedan fram höften.', feeling:'Maximal spänning i bakre kedjan och grepp.', primary:'Hamstrings, gluteus, ländrygg och övre rygg.', secondary:'Quads, bål och underarmar.', setsReps:'3–4 set × 3–6 reps', restSeconds:180 },
+        { id:'bank-sled-push', category:'Helkropp', name:'Släde (skjuta)', english:'Sled Push', timed:true, evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Bra för benstyrka och kondition med låg muskelömhet, eftersom momentet saknar excentrisk fas.', settings:'Ladda släden med en vikt som går att köra hela tiden. Greppa högt eller lågt på stolparna.', execution:'Luta kroppen framåt med raka armar, tryck med benen och ta korta, kraftfulla steg hela tiden.', feeling:'Tung ansträngning i lår och rumpa och hög puls.', mistake:'Ryggen svankar eller stegen blir för långa.', primary:'Framsida lår, rumpa och vader.', secondary:'Bål, axlar och armar.', setsReps:'3 set × 60 sek', restSeconds:90 },
+        { id:'bank-plank', category:'Mage & Bål', name:'Plankan', english:'Plank', timed:true, evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'Vanlig bålövning med EMG-stöd, men begränsad hypertrofidata.', settings:'Underarmar i golvet med armbågarna under axlarna.', execution:'Spänn mage och rumpa och håll kroppen rak från axlar till hälar.', feeling:'Spänning i hela magen utan att ländryggen tar över.', mistake:'Höfterna sjunker eller åker upp.', primary:'Rectus abdominis och djupa bålmuskler.', secondary:'Axlar och rumpa.', setsReps:'3 set × 45 sek', restSeconds:45 },
         { id:'bank-kettlebell-swing', category:'Helkropp', name:'Kettlebell Swing', english:'Kettlebell Swing', evidence:'★★★☆☆', evidenceScore:3, evidenceText:'Välstuderad för explosivitet och höftstyrka, mindre ren hypertrofi än tung styrketräning.', settings:'Stående något bredare än axelbrett, kettlebell framför fötterna.', execution:'Fäll i höften, dra kulan bakåt och skjut höften framåt explosivt.', feeling:'Explosivt driv i rumpa och baksida lår.', primary:'Rumpa, hamstrings och bål.', secondary:'Ländrygg, axlar och grepp.', setsReps:'3–4 set × 15–20 reps', restSeconds:60 },
         { id:'bank-thrusters', category:'Helkropp', name:'Thrusters', english:'Barbell / Dumbbell Thrusters', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'God arbetskapacitet men begränsad styrke- och tillväxtstimulus om flåset begränsar.', settings:'Frontläge vid axlarna, stång eller hantlar.', execution:'Gör en frontböj och använd uppresningskraften för att pressa vikten över huvudet.', feeling:'Total utmattning i ben, axlar och kondition.', primary:'Framsida lår, rumpa, axlar och triceps.', secondary:'Bål och övre rygg.', setsReps:'3 set × 8–12 reps', restSeconds:90 },
         { id:'bank-chest-supported-rear-raise', category:'Axlar', name:'Bröststödda hantellyft', english:'Chest-Supported Dumbbell Rear Delt Raise', evidence:'★★☆☆☆', evidenceScore:2, evidenceText:'Egen bedömning. Samma rörelse som Omvänd Pec-Dec, men ingen direkt jämförelse mellan varianterna hittades.', settings:'Ligg med bröstet mot en bänk i 30–45°. Låt hantlarna hänga rakt ned med handflatorna mot varandra.', execution:'Lyft armarna utåt och lätt bakåt, 45–60° från kroppen, med lätt böjda armbågar. Stanna när överarmarna är i höjd med ryggen och sänk på 2–3 sekunder.', feeling:'Bränna på baksidan av axeln, med lite arbete mellan skulderbladen.', mistake:'Skulderbladen kläms ihop före armlyftet.', primary:'Bakre axeln.', secondary:'Rhomboideus, mellersta trapezius, triceps långa huvud.', setsReps:'3 set × 12–15 reps', restSeconds:75 },
@@ -2427,7 +2461,7 @@
       const GENERIC_CUSTOM_TIP = 'Egen övning – använd kontrollerad teknik som passar din träning.';
 
       function goalFromSetsReps(setsReps) {
-        return String(setsReps || '').replace(/\s*set\b/, '').replace(/\s*reps\b/, '').trim();
+        return String(setsReps || '').replace(/\s*set\b/, '').replace(/\s*reps\b/, '').replace(/\s*sek\b/, ' s').trim();
       }
 
       function defaultsFromSetsReps(setsReps) {
@@ -2444,11 +2478,11 @@
         return bankItem ? bankItem.execution : GENERIC_CUSTOM_TIP;
       }
 
-      function resolveCustomGoal(item, bankItem, defaultSets, defaultReps) {
+      function resolveCustomGoal(item, bankItem, defaultSets, defaultReps, isTimed) {
         const saved = typeof item.goal === 'string' ? item.goal.trim().slice(0, 40) : '';
         if (saved.includes('–')) return saved;
         if (bankItem) return goalFromSetsReps(bankItem.setsReps);
-        return saved || (defaultSets + ' × ' + defaultReps);
+        return saved || (defaultSets + ' × ' + defaultReps + (isTimed ? ' s' : ''));
       }
 
       let customExercises = loadCustomExercises();
@@ -2654,7 +2688,35 @@
         }
       }
 
+      const REST_CUE_SECONDS = [10, 3, 2, 1];
+      const KEY_SOUND = 'op12_axel_drag_sound_v1';
+      let soundEnabled = true;
+      try { soundEnabled = window.localStorage.getItem(KEY_SOUND) !== 'off'; } catch (e) { /* ljud på som standard */ }
+
+      function playCueBeep() {
+        if (!soundEnabled) return;
+        try {
+          unlockAudio();
+          if (!audioCtx) return;
+          const start = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(660, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.1, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.16);
+        } catch (e) {
+          // Ignorera ljudfel
+        }
+      }
+
       function playCompletionChime() {
+        if (!soundEnabled) return;
         try {
           unlockAudio();
           if (!audioCtx) return;
@@ -2723,6 +2785,24 @@
         btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       }
 
+      function updateSoundUI() {
+        const btn = document.getElementById('sound-toggle-btn');
+        btn.textContent = soundEnabled ? '🔊' : '🔇';
+        btn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+        btn.setAttribute('aria-label', soundEnabled ? 'Ljud på' : 'Ljud av – endast vibration');
+        btn.title = soundEnabled ? 'Ljud på' : 'Ljud av – endast vibration';
+      }
+
+      document.getElementById('sound-toggle-btn').addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        try { window.localStorage.setItem(KEY_SOUND, soundEnabled ? 'on' : 'off'); } catch (e) { /* ignoreras */ }
+        updateSoundUI();
+        if (soundEnabled) playCueBeep();
+        else triggerHaptic(40);
+        showToast(soundEnabled ? 'Ljud på.' : 'Ljud av – endast vibration.');
+      });
+      updateSoundUI();
+
       document.getElementById('wakelock-btn').addEventListener('click', function () {
         unlockAudio();
         wakeLockDesired = !wakeLockDesired;
@@ -2756,13 +2836,16 @@
             duplicateSuffix += 1;
           }
           usedIds[id] = true;
+          const isTimed = item.timed === true;
           const defaultSets = Math.min(12, Math.max(1, Number(item.defaultSets) || 3));
-          const defaultReps = Math.min(100, Math.max(1, Number(item.defaultReps) || 10));
+          const defaultReps = isTimed
+            ? TimedSet.sanitizeSeconds(item.defaultReps, 60)
+            : Math.min(100, Math.max(1, Number(item.defaultReps) || 10));
           const parsedRestSeconds = Number(item.restSeconds);
           const restSeconds = Number.isFinite(parsedRestSeconds)
             ? Math.min(3600, Math.max(0, parsedRestSeconds))
             : 75;
-          const knownExerciseFields = ['id','name','focus','defaultSets','defaultReps','restSeconds','optional','bankId','order','goal','custom','priority','badgeStyle','tips'];
+          const knownExerciseFields = ['id','name','focus','defaultSets','defaultReps','restSeconds','optional','bankId','order','goal','custom','priority','badgeStyle','tips','timed'];
           const unknownFields = item.unknownFields && typeof item.unknownFields === 'object'
             ? JSON.parse(JSON.stringify(item.unknownFields))
             : {};
@@ -2778,13 +2861,14 @@
             focus: focus,
             priority: false,
             badgeStyle: 'badge-amber',
-            goal: resolveCustomGoal(item, bankItem, defaultSets, defaultReps),
+            goal: resolveCustomGoal(item, bankItem, defaultSets, defaultReps, isTimed),
             defaultSets: defaultSets,
             defaultReps: String(defaultReps),
             restSeconds: restSeconds,
             optional: item.optional === true,
             tips: resolveCustomTips(item, bankItem),
             custom: true,
+            timed: isTimed,
             bankId: typeof item.bankId === 'string' ? item.bankId : '',
             unknownFields: unknownFields
           };
@@ -3250,6 +3334,7 @@
             restSeconds: bankItem.restSeconds,
             optional: false,
             tips: bankItem.execution,
+            timed: bankItem.timed === true,
             bankId: bankItem.id
           };
         }
@@ -3344,6 +3429,7 @@
           optional: false,
           tips: bankItem.execution,
           custom: true,
+          timed: bankItem.timed === true,
           bankId: bankItem.id
         };
         customExercises.push(exercise);
@@ -3466,11 +3552,19 @@
             return;
           }
           const normalizedSets = item.sets.map(function (set) {
-            return {
+            const normalizedSet = {
               weight: set && set.weight !== undefined ? formatDisplayWeight(set.weight) : '',
               reps: set && set.reps !== undefined ? String(set.reps) : ex.defaultReps,
               done: !!(set && set.done)
             };
+            const timerStartedAt = ex.timed && !normalizedSet.done && set
+              ? TimedSet.normalizeTimerStartedAt(set.timerStartedAt)
+              : null;
+            if (timerStartedAt !== null) {
+              normalizedSet.timerStartedAt = timerStartedAt;
+              normalizedSet.timerDuration = TimedSet.sanitizeSeconds(set.timerDuration, TimedSet.sanitizeSeconds(normalizedSet.reps));
+            }
+            return normalizedSet;
           });
           exercises[ex.id] = {
             included: typeof item.included === 'boolean' ? item.included : fallbackExercise.included,
@@ -3580,6 +3674,7 @@
         remainingMsWhenPaused: 0,
         exerciseName: '',
         signaled: false,
+        lastCue: Infinity,
         generation: 0,
         backgroundCompletedAt: null,
         backgroundReturnNotified: false
@@ -3648,6 +3743,7 @@
         restTimer.backgroundCompletedAt = null;
         restTimer.backgroundReturnNotified = false;
         restTimer.signaled = false;
+        restTimer.lastCue = Infinity;
         clearRestBackgroundTimeout();
       }
 
@@ -3716,6 +3812,13 @@
         document.getElementById('rest-progress-fill').style.transform = 'scaleX(' + (pct / 100) + ')';
         document.getElementById('rest-pause-btn').textContent = restTimer.paused ? 'Fortsätt' : 'Pausa';
 
+        // Förvarning: 1 signal vid 10 s kvar, sedan 3-2-1 inför nästa set
+        if (!restTimer.paused && remMs > 0 && REST_CUE_SECONDS.indexOf(remSec) !== -1 &&
+            remSec < restTimer.totalSeconds && remSec < restTimer.lastCue) {
+          restTimer.lastCue = remSec;
+          playCueBeep();
+          triggerHaptic(remSec === REST_CUE_SECONDS[0] ? [80] : [50]);
+        }
         if (!restTimer.paused && remMs <= 0) {
           const lateMessage = getRestLateMessage(restTimer.endAt, Date.now());
           if (lateMessage) {
@@ -3955,6 +4058,106 @@
         );
       }
 
+      function renderTimedSetButton(ex, setObj, idx) {
+        const attrs = 'data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '"';
+        if (setObj.timerStartedAt) {
+          const rem = TimedSet.remainingSeconds(setObj.timerStartedAt, setObj.timerDuration, Date.now());
+          return (
+            '<button type="button" class="timer-btn running" data-action="stop-set-timer" ' + attrs +
+              ' aria-label="Stoppa tidtagningen för set ' + (idx + 1) + '">' +
+              '<span class="set-countdown" ' + attrs + '>' + TimedSet.formatSetTime(rem) + '</span><span aria-hidden="true">■</span>' +
+            '</button>'
+          );
+        }
+        return (
+          '<button type="button" class="timer-btn" data-action="start-set-timer" ' + attrs +
+            ' aria-label="Starta set ' + (idx + 1) + '">▶ Start</button>'
+        );
+      }
+
+      // Slutför eller ångra ett set; delas av manuell bockning och avslutad nedräkning
+      function setSetDone(ex, idx, done) {
+        const exId = ex.id;
+        const st = draftState.exercises[exId];
+        if (!st || !st.sets[idx]) return;
+        ensureSessionTimerStarted();
+        const set = st.sets[idx];
+        set.done = done;
+        delete set.timerStartedAt;
+        delete set.timerDuration;
+        if (set.weight !== '') set.weight = formatDisplayWeight(set.weight);
+        saveDraft();
+        renderWorkoutPanel();
+
+        const updatedSetButton = Array.from(document.querySelectorAll('#panel-workout button[data-action="toggle-done"]'))
+          .find(function (candidate) {
+            return candidate.getAttribute('data-ex') === exId && Number(candidate.getAttribute('data-idx')) === idx;
+          });
+        if (updatedSetButton) updatedSetButton.focus({ preventScroll: true });
+
+        if (done) {
+          triggerHaptic(18);
+          // Vila mellan övningar startar aldrig automatiskt – bara mellan set i samma övning
+          if (st.sets.every(function (s) { return s.done; })) {
+            stopRestTimer();
+            showToast('Övningen är klar. Starta nästa när du är redo.');
+          } else {
+            startRestTimer(ex.restSeconds, ex.name);
+          }
+        }
+      }
+
+      let setTimerIntervalId = null;
+
+      function tickSetTimers() {
+        const now = Date.now();
+        let anyRunning = false;
+        getSessionExercises().forEach(function (ex) {
+          const st = draftState.exercises[ex.id];
+          if (!st) return;
+          st.sets.forEach(function (set, idx) {
+            if (!set.timerStartedAt || set.done) return;
+            const rem = TimedSet.remainingSeconds(set.timerStartedAt, set.timerDuration, now);
+            if (rem <= 0) {
+              playCompletionChime();
+              triggerHaptic([120, 80, 120]);
+              setSetDone(ex, idx, true);
+              return;
+            }
+            anyRunning = true;
+            document.querySelectorAll('.set-countdown').forEach(function (el) {
+              if (el.getAttribute('data-ex') === ex.id && Number(el.getAttribute('data-idx')) === idx) {
+                el.textContent = TimedSet.formatSetTime(rem);
+              }
+            });
+          });
+        });
+        if (!anyRunning) stopSetTimerTicker();
+      }
+
+      function stopSetTimerTicker() {
+        if (setTimerIntervalId !== null) {
+          window.clearInterval(setTimerIntervalId);
+          setTimerIntervalId = null;
+        }
+      }
+
+      function syncSetTimerTicker() {
+        const running = getSessionExercises().some(function (ex) {
+          const st = draftState.exercises[ex.id];
+          return !!st && st.sets.some(function (set) { return set.timerStartedAt && !set.done; });
+        });
+        if (!running) {
+          stopSetTimerTicker();
+          return;
+        }
+        if (setTimerIntervalId === null) {
+          setTimerIntervalId = window.setInterval(tickSetTimers, 500);
+        }
+        // Sluttid kan ha passerats medan appen var stängd eller i bakgrunden
+        window.setTimeout(tickSetTimers, 0);
+      }
+
       function renderSessionMoveControls(ex, list) {
         const groupIds = list.filter(function (item) { return !!item.optional === !!ex.optional; })
           .map(function (item) { return item.id; });
@@ -3971,6 +4174,8 @@
 
       function renderExerciseCard(ex, list) {
         const st = draftState.exercises[ex.id];
+        const timed = ex.timed === true;
+        const repUnit = timed ? 's' : 'reps';
         const prevSets = getLatestSavedSets(ex.id);
         const hasPrev = !!(prevSets && prevSets.length > 0);
         const tipsOpen = !!expandedTips[ex.id];
@@ -3981,7 +4186,7 @@
           const parts = prevSets.map(function (s) {
             const wDisp = formatDisplayWeight(s.weight);
             const wLabel = wDisp === '' ? '– kg' : (parseWeightNumber(wDisp) === 0 ? '0 kg' : wDisp + ' kg');
-            const rLabel = s.reps !== '' ? String(s.reps) : '–';
+            const rLabel = s.reps !== '' ? String(s.reps) + (timed ? ' s' : '') : '–';
             return escapeHtml(wLabel + ' × ' + rLabel);
           });
           prevLineHtml =
@@ -4016,18 +4221,20 @@
                   'data-action="edit-reps" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '" ' +
                   'value="' + escapeHtml(setObj.reps) + '" ' +
                   'placeholder="' + escapeHtml(ex.defaultReps) + '" ' +
-                  'aria-label="Repetitioner för set ' + (idx + 1) + '" />' +
+                  'aria-label="' + (timed ? 'Sekunder' : 'Repetitioner') + ' för set ' + (idx + 1) + '"' + (setObj.timerStartedAt ? ' disabled' : '') + ' />' +
                 '<span class="field-suffix ' + (prog.repsUp ? 'progressed' : '') + '">' +
-                  (prog.repsUp ? '↑' : 'reps') +
+                  (prog.repsUp ? '↑' : repUnit) +
                 '</span>' +
               '</div>' +
-              '<button type="button" class="done-btn ' + (setObj.done ? 'checked' : '') + '" ' +
+              (timed && !setObj.done
+                ? renderTimedSetButton(ex, setObj, idx)
+                : '<button type="button" class="done-btn ' + (setObj.done ? 'checked' : '') + '" ' +
                 'data-action="toggle-done" data-ex="' + escapeHtml(ex.id) + '" data-idx="' + idx + '" ' +
                 'aria-label="Set ' + (idx + 1) + '" aria-pressed="' + (setObj.done ? 'true' : 'false') + '">' +
                 '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
                   '<polyline points="20 6 9 17 4 12"></polyline>' +
                 '</svg>' +
-              '</button>' +
+              '</button>') +
             '</div>'
           );
         }).join('');
@@ -4200,6 +4407,7 @@
 
         refreshHeaderProgress();
         updateElapsedSessionClock();
+        syncSetTimerTicker();
       }
 
       /**
@@ -4244,7 +4452,8 @@
         const suffix = target.nextElementSibling;
         if (suffix) {
           suffix.classList.toggle('progressed', isUp);
-          suffix.textContent = isUp ? '↑' : (isWeight ? 'kg' : 'reps');
+          const editedEx = getSessionExercises().find(function (item) { return item.id === exId; });
+          suffix.textContent = isUp ? '↑' : (isWeight ? 'kg' : (editedEx && editedEx.timed ? 's' : 'reps'));
         }
       });
 
@@ -4285,32 +4494,33 @@
         } else if (action === 'toggle-done') {
           const idx = Number(btn.getAttribute('data-idx'));
           if (Number.isNaN(idx) || !st.sets[idx]) return;
+          setSetDone(ex, idx, !st.sets[idx].done);
+        } else if (action === 'start-set-timer') {
+          const idx = Number(btn.getAttribute('data-idx'));
+          if (Number.isNaN(idx) || !st.sets[idx] || !ex.timed) return;
           ensureSessionTimerStarted();
-          st.sets[idx].done = !st.sets[idx].done;
-          const setIsDone = st.sets[idx].done;
-          if (st.sets[idx].weight !== '') {
-            st.sets[idx].weight = formatDisplayWeight(st.sets[idx].weight);
-          }
+          st.started = true;
+          stopRestTimer();
+          // Bara en nedräkning åt gången
+          st.sets.forEach(function (set) { delete set.timerStartedAt; delete set.timerDuration; });
+          Object.keys(draftState.exercises).forEach(function (otherId) {
+            draftState.exercises[otherId].sets.forEach(function (set) { delete set.timerStartedAt; delete set.timerDuration; });
+          });
+          const seconds = TimedSet.sanitizeSeconds(st.sets[idx].reps, TimedSet.sanitizeSeconds(ex.defaultReps));
+          st.sets[idx].reps = String(seconds);
+          st.sets[idx].timerStartedAt = Date.now();
+          st.sets[idx].timerDuration = seconds;
+          unlockAudio();
+          triggerHaptic(18);
           saveDraft();
           renderWorkoutPanel();
-
-          const updatedSetButton = Array.from(document.querySelectorAll('#panel-workout button[data-action="toggle-done"]'))
-            .find(function (candidate) {
-              return candidate.getAttribute('data-ex') === exId && Number(candidate.getAttribute('data-idx')) === idx;
-            });
-          if (updatedSetButton) updatedSetButton.focus({ preventScroll: true });
-
-          if (setIsDone) {
-            triggerHaptic(18);
-            // Vila mellan övningar startar aldrig automatiskt – bara mellan set i samma övning
-            const exerciseFinished = st.sets.every(function (set) { return set.done; });
-            if (exerciseFinished) {
-              stopRestTimer();
-              showToast('Övningen är klar. Starta nästa när du är redo.');
-            } else {
-              startRestTimer(ex.restSeconds, ex.name);
-            }
-          }
+        } else if (action === 'stop-set-timer') {
+          const idx = Number(btn.getAttribute('data-idx'));
+          if (Number.isNaN(idx) || !st.sets[idx]) return;
+          delete st.sets[idx].timerStartedAt;
+          delete st.sets[idx].timerDuration;
+          saveDraft();
+          renderWorkoutPanel();
         } else if (action === 'start-exercise') {
           ensureSessionTimerStarted();
           stopRestTimer();
@@ -4459,7 +4669,7 @@
             const cleanW = parseWeightNumber(normalizedWeight);
             const cleanR = Number.isNaN(rNum) ? 0 : rNum;
 
-            if (!Number.isNaN(cleanW) && cleanW > 0 && cleanR > 0) {
+            if (!ex.timed && !Number.isNaN(cleanW) && cleanW > 0 && cleanR > 0) {
               totalVolumeKg += cleanW * cleanR;
             }
             completedSetCount += 1;
@@ -4470,11 +4680,11 @@
             };
           });
 
-          savedExercises.push({
+          savedExercises.push(Object.assign({
             id: ex.id,
             name: ex.name,
             sets: normalizedSets
-          });
+          }, ex.timed ? { timed: true } : {}));
         });
 
         if (completedSetCount === 0) {
@@ -4576,7 +4786,7 @@
               const pills = (exItem.sets || []).map(function (s, idx) {
                 const wValue = formatDisplayWeight(s.weight);
                 const wText = wValue === '' ? '–' : wValue;
-                const rText = s.reps || '–';
+                const rText = s.reps ? s.reps + (exItem.timed ? ' s' : '') : '–';
                 return (
                   '<span class="hist-pill">' +
                     'Set ' + (idx + 1) + ': <strong>' + escapeHtml(wText) + ' kg</strong> × ' + escapeHtml(rText) +
@@ -4778,6 +4988,7 @@
                       return {
                         id: String(exObj.id || ''),
                         name: String(exObj.name || 'Övning'),
+                        ...(exObj.timed === true ? { timed: true } : {}),
                         sets: Array.isArray(exObj.sets)
                           ? exObj.sets.map(function (s) {
                               return {
@@ -5105,10 +5316,19 @@
         if (typeof fn === 'function') fn();
       });
 
+      function syncCustomExerciseType() {
+        const timed = document.getElementById('custom-exercise-type').value === 'timed';
+        document.getElementById('custom-exercise-reps-label').textContent = timed ? 'Sekunder per set' : 'Reps';
+        document.getElementById('custom-exercise-reps').value = timed ? '60' : '10';
+      }
+
+      document.getElementById('custom-exercise-type').addEventListener('change', syncCustomExerciseType);
+
       function openCustomExerciseModal() {
         document.getElementById('custom-exercise-form').reset();
         document.getElementById('custom-exercise-sets').value = '3';
-        document.getElementById('custom-exercise-reps').value = '10';
+        document.getElementById('custom-exercise-type').value = 'reps';
+        syncCustomExerciseType();
         document.getElementById('custom-exercise-rest').value = '75';
         openManagedModal(
           document.getElementById('custom-exercise-modal-overlay'),
@@ -5294,6 +5514,7 @@
         const name = document.getElementById('custom-exercise-name').value.trim();
         const focus = document.getElementById('custom-exercise-focus').value.trim();
         const defaultSets = Number(document.getElementById('custom-exercise-sets').value);
+        const timed = document.getElementById('custom-exercise-type').value === 'timed';
         const defaultReps = Number(document.getElementById('custom-exercise-reps').value);
         const restSeconds = Number(document.getElementById('custom-exercise-rest').value);
         const optional = document.getElementById('custom-exercise-optional').checked;
@@ -5302,10 +5523,11 @@
           showToast('Namn och fokus måste fyllas i.');
           return;
         }
+        const maxReps = timed ? TimedSet.MAX_SECONDS : 100;
         if (!Number.isInteger(defaultSets) || defaultSets < 1 || defaultSets > 12 ||
-            !Number.isInteger(defaultReps) || defaultReps < 1 || defaultReps > 100 ||
+            !Number.isInteger(defaultReps) || defaultReps < 1 || defaultReps > maxReps ||
             !Number.isFinite(restSeconds) || restSeconds < 0 || restSeconds > 3600) {
-          showToast('Kontrollera set, reps och vilotid.');
+          showToast(timed ? 'Kontrollera set, sekunder och vilotid.' : 'Kontrollera set, reps och vilotid.');
           return;
         }
         if (customExercises.length >= 50) {
@@ -5325,11 +5547,12 @@
           focus: focus.slice(0, 80),
           priority: false,
           badgeStyle: 'badge-amber',
-          goal: defaultSets + ' × ' + defaultReps,
+          goal: defaultSets + ' × ' + defaultReps + (timed ? ' s' : ''),
           defaultSets: defaultSets,
           defaultReps: String(defaultReps),
           restSeconds: restSeconds,
           optional: optional,
+          timed: timed,
           tips: 'Egen övning – använd kontrollerad teknik som passar din träning.',
           custom: true
         };

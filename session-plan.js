@@ -30,6 +30,7 @@
       defaultReps: String(item.defaultReps === undefined ? '10' : item.defaultReps),
       restSeconds: Number.isFinite(rest) && rest >= 0 && rest <= MAX_REST_SECONDS ? rest : 75,
       optional: false,
+      timed: item.timed === true,
       priority: item.priority === true
     });
   }
