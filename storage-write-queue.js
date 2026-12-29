@@ -14,6 +14,7 @@
     let writeChain = Promise.resolve();
     let flushScheduled = false;
     let flushGeneration = 0;
+    let unrecoveredFailures = [];
 
     function flush() {
       flushScheduled = false;
@@ -23,9 +24,19 @@
         pending.clear();
         writeChain = writeChain
           .then(function () { return writeBatch(batch); })
-          .catch(function (error) { return onFailure(error, batch); });
+          .catch(function (error) {
+            // onFailure returns false när även reservlagringen misslyckades
+            const recovered = onFailure(error, batch);
+            if (recovered === false) unrecoveredFailures.push(error);
+          });
       }
-      return writeChain;
+      return writeChain.then(function () {
+        if (unrecoveredFailures.length > 0) {
+          const failure = unrecoveredFailures[0];
+          unrecoveredFailures = [];
+          throw failure;
+        }
+      });
     }
 
     function scheduleFlush() {
@@ -33,7 +44,7 @@
       flushScheduled = true;
       const generation = ++flushGeneration;
       Promise.resolve().then(function () {
-        if (flushScheduled && generation === flushGeneration) flush();
+        if (flushScheduled && generation === flushGeneration) flush().catch(function () {});
       });
     }
 

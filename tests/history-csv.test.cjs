@@ -40,3 +40,24 @@ test('empty history yields only the header', () => {
   const csv = HistoryCsv.buildHistoryCsv([], {});
   assert.equal(csv.replace(/^\ufeff/, '').trim(), HistoryCsv.COLUMNS.join(','));
 });
+
+test('text cells starting with formula characters are neutralised, numbers are not', () => {
+  const csv = HistoryCsv.buildHistoryCsv([{
+    id: 'w_3', timestamp: Date.UTC(2026, 0, 2, 10), dateStr: '2026-01-02', timeStr: '10:00',
+    routineName: '=HYPERLINK("x")', totalSets: 1, totalVolumeKg: 10,
+    exercises: [{ id: 'a', name: '+cmd', sets: [{ weight: '10', reps: '1' }] }]
+  }]);
+  assert.ok(csv.includes('"\'=HYPERLINK(""x"")"'));
+  assert.ok(csv.includes(",'+cmd,"));
+});
+
+test('semicolon delimiter with decimal comma for Swedish Excel', () => {
+  const csv = HistoryCsv.buildHistoryCsv(history, {
+    delimiter: ';', decimalComma: true,
+    parseWeight: (v) => parseFloat(String(v).replace(',', '.'))
+  });
+  const lines = csv.replace(/^\ufeff/, '').trim().split('\r\n');
+  assert.equal(lines[0].split(';').length, HistoryCsv.COLUMNS.length);
+  assert.ok(lines[1].includes(';80,5;'));
+  assert.ok(lines[1].includes(';644;'));
+});

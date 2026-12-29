@@ -60,3 +60,12 @@ test('replace swaps only categories present in the selected backup', function ()
   assert.deepEqual(plan.draft, { local: true });
   assert.deepEqual(plan.unknownFields, { top: { local: true }, data: {} });
 });
+
+test('merge keeps history newest first by timestamp', function () {
+  const plan = createBackupImportPlan(
+    { history: [{ id: 'a', timestamp: 200 }, { id: 'b', timestamp: 100 }], customExercises: [], routines: [] },
+    { history: [{ id: 'c', timestamp: 300 }, { id: 'd', timestamp: 150 }] },
+    'merge'
+  );
+  assert.deepEqual(plan.history.map(item => item.id), ['c', 'a', 'd', 'b']);
+});

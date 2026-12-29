@@ -75,7 +75,11 @@
       return plan;
     }
 
-    if (hasOwn(incoming, 'history')) plan.history = mergeById(plan.history, incoming.history);
+    if (hasOwn(incoming, 'history')) {
+      plan.history = mergeById(plan.history, incoming.history).sort(function (a, b) {
+        return (Number(b && b.timestamp) || 0) - (Number(a && a.timestamp) || 0);
+      });
+    }
     if (hasOwn(incoming, 'customExercises')) {
       plan.customExercises = mergeById(plan.customExercises, incoming.customExercises);
     }

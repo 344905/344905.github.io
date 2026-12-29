@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'axel-dragpass-shell-v10';
+const CACHE_NAME = 'axel-dragpass-shell-v11';
 const APP_ROOT = new URL('./', self.location.href).href;
 const APP_INDEX = new URL('./index.html', self.location.href).href;
 const APP_SHELL = [
@@ -18,7 +18,7 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });

@@ -36,14 +36,24 @@
 
   var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-  function escapeCell(value) {
+  function escapeCell(value, delimiter) {
     if (value === null || value === undefined) return '';
     var text = String(value);
-    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    var pattern = delimiter === ';' ? /[";\r\n]/ : /[",\r\n]/;
+    return pattern.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
   }
 
-  function num(value) {
-    return typeof value === 'number' && Number.isFinite(value) ? String(Math.round(value * 100) / 100) : '';
+  // Fritext som börjar med =, +, -, @, tab eller CR tolkas som formel i Excel/Sheets
+  function txt(value) {
+    if (value === null || value === undefined) return '';
+    var text = String(value);
+    return /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
+  }
+
+  function num(value, decimalComma) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return '';
+    var text = String(Math.round(value * 100) / 100);
+    return decimalComma ? text.replace('.', ',') : text;
   }
 
   function bool(value) {
@@ -64,12 +74,15 @@
     var parseWeight = opts.parseWeight || function (v) { return parseFloat(String(v).replace(',', '.')); };
     var parseReps = opts.parseReps || function (v) { return parseInt(String(v), 10); };
     var resolveMeta = opts.resolveMeta || function () { return {}; };
+    var delimiter = opts.delimiter === ';' ? ';' : ',';
+    var dc = opts.decimalComma === true;
+    var n = function (value) { return num(value, dc); };
 
     var entries = (Array.isArray(history) ? history : []).filter(function (e) {
       return e && Array.isArray(e.exercises);
     }).slice().sort(function (a, b) { return (a.timestamp || 0) - (b.timestamp || 0); });
 
-    var lines = [COLUMNS.join(',')];
+    var lines = [COLUMNS.join(delimiter)];
 
     entries.forEach(function (entry) {
       var durationMin = Number.isFinite(Number(entry.durationSec)) && Number(entry.durationSec) > 0
@@ -85,29 +98,29 @@
           var amount = Number.isNaN(r) ? null : r;
           var volume = !timed && weight !== null && amount !== null && weight > 0 ? weight * amount : null;
           lines.push([
-            entry.id,
+            txt(entry.id),
             entry.dateStr,
             entry.timeStr,
             weekdayOf(entry.timestamp),
-            durationMin === null ? '' : String(durationMin),
-            entry.routineName || '',
+            durationMin === null ? '' : n(durationMin),
+            txt(entry.routineName),
             exIndex + 1,
-            exItem.name,
-            meta.english || '',
-            exItem.focus || meta.muscleGroup || '',
+            txt(exItem.name),
+            txt(meta.english),
+            txt(exItem.focus || meta.muscleGroup),
             timed ? 'timed_seconds' : 'repetitions',
             bool(meta.bodyweight === true),
-            exItem.goal || meta.goal || '',
-            num(exItem.restSeconds !== undefined ? Number(exItem.restSeconds) : meta.restSeconds),
+            txt(exItem.goal || meta.goal),
+            n(exItem.restSeconds !== undefined ? Number(exItem.restSeconds) : meta.restSeconds),
             bool(exItem.sessionOnly === true || meta.sessionOnly === true),
             setIndex + 1,
-            num(weight),
-            timed ? '' : num(amount),
-            timed ? num(amount) : '',
-            num(volume),
+            n(weight),
+            timed ? '' : n(amount),
+            timed ? n(amount) : '',
+            n(volume),
             Number.isFinite(Number(entry.totalSets)) ? entry.totalSets : '',
-            num(Number(entry.totalVolumeKg))
-          ].map(escapeCell).join(','));
+            n(Number(entry.totalVolumeKg))
+          ].map(function (cell) { return escapeCell(cell, delimiter); }).join(delimiter));
         });
       });
     });

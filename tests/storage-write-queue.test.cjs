@@ -94,3 +94,25 @@ test('failed IndexedDB migration transaction does not update cache', async funct
   );
   assert.equal(cache.get('history'), 'old history');
 });
+
+test('flush rejects once when neither IndexedDB nor the fallback could save', async function () {
+  let fail = true;
+  const queue = createStorageWriteQueue(async function () {
+    if (fail) throw new Error('disk full');
+  }, function () { return false; });
+
+  queue.enqueue('history', '[]');
+  await assert.rejects(queue.flush(), /disk full/);
+
+  fail = false;
+  queue.enqueue('history', '[1]');
+  await queue.flush();
+});
+
+test('flush resolves when the fallback recovered the write', async function () {
+  const queue = createStorageWriteQueue(async function () {
+    throw new Error('idb down');
+  }, function () { return true; });
+  queue.enqueue('history', '[]');
+  await queue.flush();
+});
