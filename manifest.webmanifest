@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Axel- & Dragpass",
-  "short_name": "Axel & Drag",
-  "description": "Lokal träningslogg för axlar och rygg.",
+  "name": "Antagon",
+  "short_name": "Antagon",
+  "description": "Lokal träningslogg för push och pull.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
