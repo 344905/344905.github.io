@@ -9,6 +9,17 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Axel &amp; Drag" />
   <title>Axel- &amp; Dragpass</title>
+  <script>
+    (function () {
+      try {
+        var t = window.localStorage.getItem('op12_axel_drag_theme_v1');
+        if (t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f6f8f4');
+        }
+      } catch (e) { /* localStorage otillgängligt */ }
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
 
@@ -1382,6 +1393,168 @@
         width: 100%;
       }
     }
+    /* Startskärm och aktivt pass */
+    #home-view, #session-view {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .manage-details {
+      grid-column: 1 / -1;
+    }
+
+    .manage-details summary {
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 6px 2px;
+    }
+
+    .manage-details .routine-actions {
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .home-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .home-section-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text-primary);
+    }
+
+    .preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-base);
+      border-radius: var(--radius-card);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preview-item-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preview-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+    }
+
+    .routine-edit-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .session-toolbar {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .start-exercise-btn {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: var(--radius-ctrl);
+      background: var(--emerald);
+      color: #05070a;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .start-exercise-btn:active {
+      background: var(--emerald-strong);
+    }
+
+    .exercise-card.not-started .sets-table-placeholder {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin: 0 0 10px;
+    }
+
+    /* Tema: Light (ljust, grönt) */
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-amoled: #f6f8f4;
+      --bg-card: #ffffff;
+      --bg-card-elevated: #ffffff;
+      --bg-input: #eef3ec;
+      --border-base: #e3eadf;
+      --border-strong: #cfdac9;
+      --text-primary: #1f2d24;
+      --text-secondary: #5d6f63;
+      --text-muted: #8a9a8f;
+
+      --emerald: #2fbf71;
+      --emerald-strong: #25a25f;
+      --emerald-soft: rgba(47, 191, 113, 0.14);
+      --emerald-border: rgba(47, 191, 113, 0.4);
+
+      --sky: #2f9fd8;
+      --sky-soft: rgba(47, 159, 216, 0.12);
+      --sky-border: rgba(47, 159, 216, 0.35);
+
+      --amber: #f5a623;
+      --amber-soft: rgba(245, 166, 35, 0.16);
+      --amber-border: rgba(245, 166, 35, 0.4);
+
+      --danger: #e5484d;
+      --danger-soft: rgba(229, 72, 77, 0.1);
+      --danger-border: rgba(229, 72, 77, 0.35);
+    }
+
+    [data-theme="light"] .app-header { background: rgba(255, 255, 255, 0.92); }
+    [data-theme="light"] .rest-bar { background: rgba(255, 255, 255, 0.97); box-shadow: 0 10px 30px rgba(31, 45, 36, 0.16); }
+    [data-theme="light"] .toast-banner { background: #ffffff; box-shadow: 0 8px 24px rgba(31, 45, 36, 0.16); }
+    [data-theme="light"] .modal-overlay { background: rgba(31, 45, 36, 0.45); }
+    [data-theme="light"] .modal-box { box-shadow: 0 16px 40px rgba(31, 45, 36, 0.22); }
+    [data-theme="light"] .badge-prefill { background: rgba(47, 159, 216, 0.1); border-color: rgba(47, 159, 216, 0.3); }
+    [data-theme="light"] .set-input.is-done { border-color: rgba(47, 191, 113, 0.5); }
+    [data-theme="light"] .set-input.is-progressed { background: rgba(47, 191, 113, 0.12); }
+    [data-theme="light"] .done-btn.checked { box-shadow: 0 4px 14px rgba(47, 191, 113, 0.35); }
+    [data-theme="light"] .btn-finish { box-shadow: 0 6px 20px rgba(47, 191, 113, 0.3); }
+
+    /* Text som var hårdkodad för mörk bakgrund */
+    [data-theme="light"] :is(.brand-title, .tab-btn.active, .ex-num, .ex-title, .set-input,
+      .set-ctrl-btn:not(:disabled):active, .backup-title, .backup-btn, .empty-state h3,
+      .history-date, .rest-countdown, .rest-btn, .toast-banner, .modal-box h3,
+      .custom-field input, .exercise-title-btn, .bank-category, .bank-item-name,
+      .detail-name, .routine-select) { color: var(--text-primary); }
+    [data-theme="light"] :is(.tips-panel, .hist-ex-title, .modal-btn.cancel, .detail-section p,
+      .routine-action-btn, .hist-pill) { color: var(--text-secondary); }
+    [data-theme="light"] :is(.start-exercise-btn) { color: #ffffff; }
+    [data-theme="light"] :is(.badge-priority, .custom-exercise-btn, .opt-toggle-btn.include,
+      .set-input.is-done, .set-input.is-progressed) { color: #1b7f4a; }
+    [data-theme="light"] :is(.badge-focus, .badge-prefill, .backup-btn.export,
+      .exercise-info-btn, .detail-section h4) { color: #1f78ab; }
+    [data-theme="light"] .badge-amber { color: #a86a00; }
+    [data-theme="light"] :is(.custom-delete-btn, .routine-action-btn.danger, .hist-delete-btn,
+      .rest-btn.skip) { color: #d03a40; }
+    [data-theme="light"] :is(.done-btn.checked, .btn-finish, .rest-btn.primary,
+      .backup-preview-actions .merge) { color: #ffffff; }
+
+    .theme-select { width: 100%; }
   </style>
 </head>
 <body>
@@ -1429,49 +1602,78 @@
 
     <!-- Flik 1: Passet -->
     <main id="panel-workout" class="view-panel">
-      <section class="routine-bar" aria-label="Träningsupplägg">
-        <div class="routine-picker">
-          <label for="routine-select">Träningsupplägg</label>
-          <select id="routine-select" class="routine-select" aria-label="Välj träningsupplägg"></select>
+      <div id="home-view">
+        <section class="routine-bar" aria-label="Träningsupplägg">
+          <div class="routine-picker">
+            <label for="routine-select">Välj pass</label>
+            <select id="routine-select" class="routine-select" aria-label="Välj träningsupplägg"></select>
+          </div>
+          <details class="manage-details">
+            <summary>Hantera upplägg</summary>
+            <div class="routine-actions">
+              <button id="routine-new-btn" type="button" class="routine-action-btn" title="Skapa ett nytt träningsupplägg">Nytt upplägg</button>
+              <button id="routine-rename-btn" type="button" class="routine-action-btn" title="Byt namn på valt träningsupplägg">Byt namn</button>
+              <button id="routine-duplicate-btn" type="button" class="routine-action-btn" title="Skapa en kopia av valt träningsupplägg">Kopiera</button>
+              <button id="routine-delete-btn" type="button" class="routine-action-btn danger" title="Ta bort valt träningsupplägg">Ta bort</button>
+            </div>
+          </details>
+        </section>
+
+        <button id="btn-start-workout" type="button" class="btn-finish">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          <span>Starta pass</span>
+        </button>
+
+        <div class="home-section-head">
+          <h2>Övningar i passet</h2>
+          <button id="btn-edit-routine" type="button" class="custom-exercise-btn" aria-pressed="false">Redigera</button>
         </div>
-        <div class="routine-actions">
-          <button id="routine-new-btn" type="button" class="routine-action-btn" title="Skapa ett nytt träningsupplägg">Nytt upplägg</button>
-          <button id="routine-rename-btn" type="button" class="routine-action-btn" title="Byt namn på valt träningsupplägg">Byt namn</button>
-          <button id="routine-duplicate-btn" type="button" class="routine-action-btn" title="Skapa en kopia av valt träningsupplägg">Kopiera</button>
-          <button id="routine-delete-btn" type="button" class="routine-action-btn danger" title="Ta bort valt träningsupplägg">Ta bort</button>
+        <div id="routine-edit-tools" class="custom-exercise-bar hidden">
+          <button id="btn-open-exercise-bank" type="button" class="custom-exercise-btn">Övningsbank</button>
+          <button id="btn-add-custom-exercise" type="button" class="custom-exercise-btn">+ Lägg till egen övning</button>
         </div>
-      </section>
-      <div class="custom-exercise-bar">
-        <button id="btn-open-exercise-bank" type="button" class="custom-exercise-btn">Övningsbank</button>
-        <button id="btn-edit-routine" type="button" class="custom-exercise-btn" aria-pressed="false">Redigera</button>
-        <button id="btn-add-custom-exercise" type="button" class="custom-exercise-btn">+ Lägg till egen övning</button>
+        <div id="routine-preview-container" class="preview-list"></div>
       </div>
-      <div id="core-exercises-container" style="display:flex;flex-direction:column;gap:14px;"></div>
 
-      <section class="optional-wrapper" aria-label="Valfria övningar vid extra tid">
-        <div class="optional-header">
-          <h2>Valfria övningar vid extra tid</h2>
-          <p>Inaktiva som standard – tryck för att ta med i dagens pass</p>
+      <div id="session-view" class="hidden">
+        <div class="session-toolbar">
+          <button id="btn-session-add-exercise" type="button" class="custom-exercise-btn">+ Lägg till övning (bara idag)</button>
         </div>
-        <div id="optional-exercises-container" style="display:flex;flex-direction:column;gap:12px;"></div>
-      </section>
+        <div id="core-exercises-container" style="display:flex;flex-direction:column;gap:14px;"></div>
 
-      <section class="workout-footer-actions">
-        <button id="btn-finish-workout" type="button" class="btn-finish">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>Slutför &amp; spara pass</span>
-        </button>
+        <section class="optional-wrapper" aria-label="Valfria övningar vid extra tid">
+          <div class="optional-header">
+            <h2>Valfria övningar vid extra tid</h2>
+            <p>Inaktiva som standard – tryck för att ta med i dagens pass</p>
+          </div>
+          <div id="optional-exercises-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </section>
 
-        <button id="btn-reset-today" type="button" class="btn-reset">
-          Nollställ dagens rutor
-        </button>
-      </section>
+        <section class="workout-footer-actions">
+          <button id="btn-finish-workout" type="button" class="btn-finish">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Slutför &amp; spara pass</span>
+          </button>
+
+          <button id="btn-reset-today" type="button" class="btn-reset">
+            Avsluta utan att spara
+          </button>
+        </section>
+      </div>
     </main>
 
     <!-- Flik 2: Historik & JSON-backup -->
     <main id="panel-history" class="view-panel hidden">
+      <section class="backup-card" aria-label="Tema">
+        <h2 class="backup-title">Tema</h2>
+        <p class="backup-desc">Välj utseende på appen.</p>
+        <select id="theme-select" class="routine-select theme-select" aria-label="Välj tema">
+          <option value="dark">Mörkt (AMOLED)</option>
+          <option value="light">Light</option>
+        </select>
+      </section>
       <section class="backup-card" aria-label="Säkerhetskopiering">
         <h2 class="backup-title">Säkerhetskopia (JSON)</h2>
         <p class="backup-desc">Spara ner din historik som en fil på din OnePlus 12 eller läs in en tidigare backup.</p>
@@ -1633,6 +1835,7 @@
 
   <script src="./storage-write-queue.js"></script>
   <script src="./backup-import-plan.js"></script>
+  <script src="./session-plan.js"></script>
   <script>
     (async function () {
       'use strict';
@@ -2635,6 +2838,11 @@
         ROUTINE = getRoutineExerciseList();
       }
 
+      // Under ett pågående pass: upplägget plus passspecifika ändringar (vila, ordning, extra övningar).
+      function getSessionExercises() {
+        return SessionPlan.buildSessionList(ROUTINE, draftState);
+      }
+
       function sanitizeRoutines(parsed) {
         if (!Array.isArray(parsed)) return null;
         const usedIds = {};
@@ -2960,7 +3168,12 @@
         list.scrollTop = 0;
       }
 
-      function openExerciseBank() {
+      let bankMode = 'routine';
+
+      function openExerciseBank(mode) {
+        bankMode = mode === 'session' ? 'session' : 'routine';
+        document.getElementById('exercise-detail-add-btn').textContent =
+          bankMode === 'session' ? 'Lägg till i dagens pass' : 'Lägg till i upplägget';
         const categorySelect = document.getElementById('exercise-bank-category');
         while (categorySelect.options.length > 1) categorySelect.remove(1);
         const categories = [];
@@ -2987,7 +3200,59 @@
         closeManagedModal(document.getElementById('exercise-bank-modal-overlay'));
       }
 
+      // Lägger till en övning enbart i det pågående passet – upplägget och egna övningar ändras inte.
+      function addSessionExercise(bankItem) {
+        if (!bankItem || !draftState.active) return;
+        const known = BUILTIN_ROUTINE.concat(PASS_B_EXERCISES, customExercises);
+        const source = known.find(function (item) { return item.id === bankItem.id; }) ||
+          known.find(function (item) { return item.bankId === bankItem.id; });
+        const sessionList = getSessionExercises();
+        const alreadyInSession = sessionList.some(function (item) {
+          return item.id === bankItem.id || item.bankId === bankItem.id || (source && item.id === source.id);
+        });
+        closeExerciseDetail();
+        closeExerciseBank();
+        if (alreadyInSession) {
+          showToast('Övningen finns redan i dagens pass.');
+          return;
+        }
+        if (draftState.extraExercises.length >= SessionPlan.MAX_EXTRA_EXERCISES) {
+          showToast('Högst ' + SessionPlan.MAX_EXTRA_EXERCISES + ' extra övningar kan läggas till.');
+          return;
+        }
+        let extra;
+        if (source) {
+          extra = Object.assign({}, source, { optional: false });
+        } else {
+          const defaults = defaultsFromSetsReps(bankItem.setsReps);
+          extra = {
+            id: 'session_' + bankItem.id,
+            name: bankItem.name,
+            focus: bankItem.category,
+            priority: false,
+            badgeStyle: 'badge-amber',
+            goal: goalFromSetsReps(bankItem.setsReps),
+            defaultSets: defaults.sets,
+            defaultReps: String(defaults.reps),
+            restSeconds: bankItem.restSeconds,
+            optional: false,
+            tips: bankItem.execution,
+            bankId: bankItem.id
+          };
+        }
+        draftState.extraExercises.push(extra);
+        draftState.exercises[extra.id] = buildExerciseDraft(extra, true);
+        draftState.order = sessionList.map(function (item) { return item.id; }).concat(extra.id);
+        saveDraft();
+        renderWorkoutPanel();
+        showToast('Övning tillagd i dagens pass.');
+      }
+
       function addExistingExerciseToWorkout(exercise) {
+        if (bankMode === 'session') {
+          addSessionExercise(exercise);
+          return;
+        }
         const activeRoutine = getActiveRoutine();
         if (!activeRoutine) return;
         if (activeRoutine.exerciseIds.indexOf(exercise.id) !== -1) {
@@ -3019,6 +3284,10 @@
 
       function addBankExerciseToWorkout(bankItem) {
         if (!bankItem) return;
+        if (bankMode === 'session') {
+          addSessionExercise(bankItem);
+          return;
+        }
         const activeRoutine = getActiveRoutine();
         if (!activeRoutine) return;
         const alreadyInRoutine = activeRoutine.exerciseIds.some(function (id) {
@@ -3116,40 +3385,49 @@
         return null;
       }
 
+      function buildExerciseDraft(ex, useHistoryPrefill) {
+        const prevSets = useHistoryPrefill ? getLatestSavedSets(ex.id) : null;
+        const hasPrev = !!(prevSets && prevSets.length > 0);
+        const count = hasPrev ? Math.max(ex.defaultSets, prevSets.length) : ex.defaultSets;
+        const setsArr = [];
+
+        for (let i = 0; i < count; i++) {
+          if (hasPrev) {
+            const ref = prevSets[i] || prevSets[prevSets.length - 1];
+            setsArr.push({
+              weight: ref && ref.weight !== undefined ? formatDisplayWeight(ref.weight) : '',
+              reps: ref && ref.reps !== undefined ? String(ref.reps) : ex.defaultReps,
+              done: false
+            });
+          } else {
+            setsArr.push({
+              weight: isBodyweightExercise(ex) ? '0' : '',
+              reps: ex.defaultReps,
+              done: false
+            });
+          }
+        }
+
+        return {
+          included: !ex.optional,
+          started: false,
+          prefilled: hasPrev,
+          sets: setsArr
+        };
+      }
+
       function buildFreshDraft(useHistoryPrefill) {
         const exercisesMap = {};
         ROUTINE.forEach(function (ex) {
-          const prevSets = useHistoryPrefill ? getLatestSavedSets(ex.id) : null;
-          const hasPrev = !!(prevSets && prevSets.length > 0);
-          const count = hasPrev ? Math.max(ex.defaultSets, prevSets.length) : ex.defaultSets;
-          const setsArr = [];
-
-          for (let i = 0; i < count; i++) {
-            if (hasPrev) {
-              const ref = prevSets[i] || prevSets[prevSets.length - 1];
-              setsArr.push({
-                weight: ref && ref.weight !== undefined ? formatDisplayWeight(ref.weight) : '',
-                reps: ref && ref.reps !== undefined ? String(ref.reps) : ex.defaultReps,
-                done: false
-              });
-            } else {
-              setsArr.push({
-                weight: isBodyweightExercise(ex) ? '0' : '',
-                reps: ex.defaultReps,
-                done: false
-              });
-            }
-          }
-
-          exercisesMap[ex.id] = {
-            included: !ex.optional,
-            prefilled: hasPrev,
-            sets: setsArr
-          };
+          exercisesMap[ex.id] = buildExerciseDraft(ex, useHistoryPrefill);
         });
 
         return {
           sessionStartedAt: null,
+          active: false,
+          restOverrides: {},
+          order: null,
+          extraExercises: [],
           exercises: exercisesMap
         };
       }
@@ -3161,28 +3439,40 @@
           return fallback;
         }
 
+        const hasTimer = Number.isFinite(parsed.sessionStartedAt);
+        const session = SessionPlan.normalizeSession(parsed, hasTimer);
         const exercises = {};
-        ROUTINE.forEach(function (ex) {
+        const knownIds = {};
+        ROUTINE.forEach(function (ex) { knownIds[ex.id] = true; });
+        const draftExercises = ROUTINE.concat(session.extraExercises.filter(function (ex) { return !knownIds[ex.id]; }));
+        draftExercises.forEach(function (ex) {
           const item = parsed.exercises[ex.id];
+          const fallbackExercise = fallback.exercises[ex.id] || buildExerciseDraft(ex, true);
           if (!item || typeof item !== 'object' || !Array.isArray(item.sets) || item.sets.length === 0) {
-            exercises[ex.id] = fallback.exercises[ex.id];
+            exercises[ex.id] = fallbackExercise;
             return;
           }
+          const normalizedSets = item.sets.map(function (set) {
+            return {
+              weight: set && set.weight !== undefined ? formatDisplayWeight(set.weight) : '',
+              reps: set && set.reps !== undefined ? String(set.reps) : ex.defaultReps,
+              done: !!(set && set.done)
+            };
+          });
           exercises[ex.id] = {
-            included: typeof item.included === 'boolean' ? item.included : fallback.exercises[ex.id].included,
+            included: typeof item.included === 'boolean' ? item.included : fallbackExercise.included,
+            started: item.started === true || normalizedSets.some(function (set) { return set.done; }),
             prefilled: item.prefilled === true,
-            sets: item.sets.map(function (set) {
-              return {
-                weight: set && set.weight !== undefined ? formatDisplayWeight(set.weight) : '',
-                reps: set && set.reps !== undefined ? String(set.reps) : ex.defaultReps,
-                done: !!(set && set.done)
-              };
-            })
+            sets: normalizedSets
           };
         });
 
         return {
-          sessionStartedAt: Number.isFinite(parsed.sessionStartedAt) ? parsed.sessionStartedAt : null,
+          sessionStartedAt: hasTimer && session.active ? parsed.sessionStartedAt : null,
+          active: session.active,
+          restOverrides: session.restOverrides,
+          order: session.order,
+          extraExercises: session.extraExercises,
           exercises: exercises
         };
       }
@@ -3596,7 +3886,7 @@
         let total = 0;
         let completed = 0;
 
-        ROUTINE.forEach(function (ex) {
+        getSessionExercises().forEach(function (ex) {
           const st = draftState.exercises[ex.id];
           if (!st || !st.included) return;
           total += st.sets.length;
@@ -3647,7 +3937,21 @@
         );
       }
 
-      function renderExerciseCard(ex) {
+      function renderSessionMoveControls(ex, list) {
+        const groupIds = list.filter(function (item) { return !!item.optional === !!ex.optional; })
+          .map(function (item) { return item.id; });
+        const position = groupIds.indexOf(ex.id);
+        return (
+          '<div class="routine-edit-controls">' +
+            '<button type="button" class="routine-action-btn" data-action="move-session-exercise" data-ex="' + escapeHtml(ex.id) + '" data-direction="-1" ' +
+              'aria-label="Flytta upp ' + escapeHtml(ex.name) + ' i dagens pass" title="Flytta upp"' + (position <= 0 ? ' disabled' : '') + '>↑</button>' +
+            '<button type="button" class="routine-action-btn" data-action="move-session-exercise" data-ex="' + escapeHtml(ex.id) + '" data-direction="1" ' +
+              'aria-label="Flytta ned ' + escapeHtml(ex.name) + ' i dagens pass" title="Flytta ned"' + (position < 0 || position >= groupIds.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '</div>'
+        );
+      }
+
+      function renderExerciseCard(ex, list) {
         const st = draftState.exercises[ex.id];
         const prevSets = getLatestSavedSets(ex.id);
         const hasPrev = !!(prevSets && prevSets.length > 0);
@@ -3710,8 +4014,9 @@
           );
         }).join('');
 
+        const notStarted = !st.started;
         return (
-          '<article class="exercise-card ' + (allSetsDone ? 'completed' : '') + '">' +
+          '<article class="exercise-card ' + (allSetsDone ? 'completed' : '') + (notStarted ? ' not-started' : '') + '">' +
             '<div class="card-top">' +
               '<div class="card-heading-group">' +
                 '<span class="ex-num">' + ex.order + '</span>' +
@@ -3732,7 +4037,7 @@
                 (ex.optional && !routineEditMode
                   ? '<button type="button" class="opt-toggle-btn" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">Dölj</button>'
                   : '') +
-                (routineEditMode ? renderRoutineEditControls(ex) : '') +
+                renderSessionMoveControls(ex, list) +
               '</div>' +
             '</div>' +
 
@@ -3756,8 +4061,10 @@
             '</div>' +
 
             (tipsOpen ? '<div class="tips-panel">' + escapeHtml(ex.tips) + '</div>' : '') +
-            prevLineHtml +
-
+            (notStarted
+              ? '<p class="sets-table-placeholder">' + st.sets.length + ' set planerade. Starta övningen när du är redo – ingen vilotimer går automatiskt mellan övningar.</p>' +
+                '<button type="button" class="start-exercise-btn" data-action="start-exercise" data-ex="' + escapeHtml(ex.id) + '">Starta övning</button>'
+              : prevLineHtml +
             '<div class="sets-table">' +
               '<div class="sets-head">' +
                 '<span>Set</span>' +
@@ -3771,34 +4078,85 @@
                   (st.sets.length <= 1 ? 'disabled' : '') + '>- Set</button>' +
                 '<button type="button" class="set-ctrl-btn" data-action="add-set" data-ex="' + escapeHtml(ex.id) + '">+ Set</button>' +
               '</div>' +
-            '</div>' +
+            '</div>') +
           '</article>'
         );
       }
 
+      function renderRoutinePreview() {
+        const container = document.getElementById('routine-preview-container');
+        if (ROUTINE.length === 0) {
+          container.innerHTML = '<div class="optional-inactive-card">Upplägget är tomt. Tryck Redigera och lägg till övningar från Övningsbanken.</div>';
+          return;
+        }
+        container.innerHTML = ROUTINE.map(function (ex) {
+          const restControls = routineEditMode
+            ? '<span class="rest-setting">' +
+                '<button type="button" class="rest-adjust-btn" data-action="adjust-rest" data-ex="' + escapeHtml(ex.id) + '" data-delta="-15" aria-label="Minska standardvilan för ' + escapeHtml(ex.name) + ' med 15 sekunder"' + (ex.restSeconds <= 0 ? ' disabled' : '') + '>-15s</button>' +
+                '<strong>' + escapeHtml(formatRestHuman(ex.restSeconds)) + '</strong>' +
+                '<button type="button" class="rest-adjust-btn" data-action="adjust-rest" data-ex="' + escapeHtml(ex.id) + '" data-delta="15" aria-label="Öka standardvilan för ' + escapeHtml(ex.name) + ' med 15 sekunder"' + (ex.restSeconds >= 3600 ? ' disabled' : '') + '>+15s</button>' +
+              '</span>'
+            : '<span>Vila ' + escapeHtml(formatRestHuman(ex.restSeconds)) + '</span>';
+          return (
+            '<div class="preview-item">' +
+              '<div class="preview-item-top">' +
+                '<span class="ex-num">' + ex.order + '</span>' +
+                '<button type="button" class="exercise-title-btn" data-action="exercise-info" data-ex="' + escapeHtml(ex.id) + '">' + escapeHtml(ex.name) + '</button>' +
+              '</div>' +
+              '<div class="preview-item-meta">' +
+                '<span class="badge ' + escapeHtml(ex.badgeStyle) + '">' + (ex.priority ? '★ ' : '') + escapeHtml(ex.focus) + '</span>' +
+                (ex.optional ? '<span class="badge badge-amber">Valfri</span>' : '') +
+                '<span>Mål: ' + escapeHtml(ex.goal) + '</span>' +
+                restControls +
+              '</div>' +
+              (routineEditMode ? renderRoutineEditControls(ex) : '') +
+            '</div>'
+          );
+        }).join('');
+      }
+
       function renderWorkoutPanel() {
+        const active = draftState.active === true;
+        document.getElementById('home-view').classList.toggle('hidden', active);
+        document.getElementById('session-view').classList.toggle('hidden', !active);
+        document.querySelector('.progress-row').classList.toggle('hidden', !active);
+        document.querySelector('.progress-bar-bg').classList.toggle('hidden', !active);
+
+        if (!active) {
+          document.getElementById('routine-edit-tools').classList.toggle('hidden', !routineEditMode);
+          const editButton = document.getElementById('btn-edit-routine');
+          editButton.textContent = routineEditMode ? 'Klar' : 'Redigera';
+          editButton.setAttribute('aria-pressed', routineEditMode ? 'true' : 'false');
+          document.getElementById('btn-start-workout').disabled = ROUTINE.length === 0;
+          renderRoutinePreview();
+          refreshHeaderProgress();
+          updateElapsedSessionClock();
+          return;
+        }
+
         const coreContainer = document.getElementById('core-exercises-container');
         const optContainer = document.getElementById('optional-exercises-container');
+        const sessionList = getSessionExercises();
 
-        if (ROUTINE.length === 0) {
-          coreContainer.innerHTML = '<div class="optional-inactive-card">Upplägget är tomt. Lägg till övningar från Övningsbanken.</div>';
+        if (sessionList.length === 0) {
+          coreContainer.innerHTML = '<div class="optional-inactive-card">Passet är tomt. Lägg till en övning för idag.</div>';
           optContainer.innerHTML = '';
           refreshHeaderProgress();
           updateElapsedSessionClock();
           return;
         }
 
-        coreContainer.innerHTML = ROUTINE
+        coreContainer.innerHTML = sessionList
           .filter(function (ex) { return !ex.optional; })
-          .map(renderExerciseCard)
+          .map(function (ex) { return renderExerciseCard(ex, sessionList); })
           .join('');
 
-        optContainer.innerHTML = ROUTINE
+        optContainer.innerHTML = sessionList
           .filter(function (ex) { return ex.optional; })
           .map(function (ex) {
             const st = draftState.exercises[ex.id];
             if (st && st.included) {
-              return renderExerciseCard(ex);
+              return renderExerciseCard(ex, sessionList);
             }
             return (
               '<div class="optional-inactive-card">' +
@@ -3808,16 +4166,14 @@
                   '</button>' +
                   '<div class="badge-list" style="margin-top:6px;">' +
                     '<span class="badge ' + escapeHtml(ex.badgeStyle) + '">' + escapeHtml(ex.focus) + '</span>' +
-                    '<span style="font-size:0.76rem;color:#94a3b8;align-self:center;">Mål: ' + escapeHtml(ex.goal) + '</span>' +
+                    '<span style="font-size:0.76rem;color:var(--text-secondary);align-self:center;">Mål: ' + escapeHtml(ex.goal) + '</span>' +
                   '</div>' +
                 '</div>' +
                 '<div class="optional-card-actions">' +
                   '<button type="button" class="exercise-info-btn" data-action="exercise-info" data-ex="' + escapeHtml(ex.id) + '">Info</button>' +
-                  (routineEditMode
-                    ? renderRoutineEditControls(ex)
-                    : '<button type="button" class="opt-toggle-btn include" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">' +
-                        '+ Lägg till' +
-                      '</button>') +
+                  '<button type="button" class="opt-toggle-btn include" data-action="toggle-optional" data-ex="' + escapeHtml(ex.id) + '">' +
+                    '+ Lägg till' +
+                  '</button>' +
                 '</div>' +
               '</div>'
             );
@@ -3880,17 +4236,22 @@
 
         const action = btn.getAttribute('data-action');
         const exId = btn.getAttribute('data-ex');
-        const ex = ROUTINE.find(function (item) { return item.id === exId; });
+        const sessionList = getSessionExercises();
+        const ex = sessionList.find(function (item) { return item.id === exId; });
         if (!ex) return;
         const st = draftState.exercises[exId];
 
         if (action === 'adjust-rest') {
           const deltaSeconds = Number(btn.getAttribute('data-delta'));
-          if (!Number.isInteger(deltaSeconds)) return;
-          const currentRestSeconds = Number(ex.restSeconds);
-          if (!Number.isFinite(currentRestSeconds)) return;
-          const nextRestSeconds = Math.max(0, Math.min(3600, currentRestSeconds + deltaSeconds));
-          if (nextRestSeconds === ex.restSeconds) return;
+          const nextRestSeconds = SessionPlan.clampRest(ex.restSeconds, deltaSeconds);
+          if (nextRestSeconds === null || nextRestSeconds === ex.restSeconds) return;
+          if (draftState.active) {
+            // Vilotid under passet gäller bara det här passet
+            draftState.restOverrides[ex.id] = nextRestSeconds;
+            saveDraft();
+            renderWorkoutPanel();
+            return;
+          }
           const activeRoutine = getActiveRoutine();
           if (!activeRoutine) return;
           activeRoutine.overrides = activeRoutine.overrides || {};
@@ -3923,8 +4284,36 @@
 
           if (setIsDone) {
             triggerHaptic(18);
-            startRestTimer(ex.restSeconds, ex.name);
+            // Vila mellan övningar startar aldrig automatiskt – bara mellan set i samma övning
+            const exerciseFinished = st.sets.every(function (set) { return set.done; });
+            if (exerciseFinished) {
+              stopRestTimer();
+              showToast('Övningen är klar. Starta nästa när du är redo.');
+            } else {
+              startRestTimer(ex.restSeconds, ex.name);
+            }
           }
+        } else if (action === 'start-exercise') {
+          ensureSessionTimerStarted();
+          stopRestTimer();
+          st.started = true;
+          saveDraft();
+          renderWorkoutPanel();
+          triggerHaptic(18);
+        } else if (action === 'move-session-exercise') {
+          const groupIds = sessionList.filter(function (item) { return !!item.optional === !!ex.optional; })
+            .map(function (item) { return item.id; });
+          const direction = Number(btn.getAttribute('data-direction'));
+          const nextOrder = SessionPlan.moveInGroup(sessionList.map(function (item) { return item.id; }), groupIds, exId, direction);
+          if (!nextOrder) return;
+          draftState.order = nextOrder;
+          saveDraft();
+          renderWorkoutPanel();
+          window.requestAnimationFrame(function () {
+            const target = Array.from(document.querySelectorAll('#panel-workout button[data-action="move-session-exercise"]'))
+              .find(function (candidate) { return candidate.getAttribute('data-ex') === exId && candidate.getAttribute('data-direction') === String(direction); });
+            if (target && !target.disabled) target.focus({ preventScroll: true });
+          });
         } else if (action === 'add-set') {
           const lastSet = st.sets[st.sets.length - 1];
           st.sets.push({
@@ -4038,7 +4427,7 @@
         let completedSetCount = 0;
         let totalVolumeKg = 0;
 
-        ROUTINE.forEach(function (ex) {
+        getSessionExercises().forEach(function (ex) {
           const st = draftState.exercises[ex.id];
           if (!st || !st.included) return;
 
@@ -4111,17 +4500,30 @@
        */
       document.getElementById('btn-reset-today').addEventListener('click', function () {
         openConfirmModal(
-          'Nollställ dagens rutor?',
-          'Dagens bockrutor och pågående ändringar återställs. Din sparade historik ligger kvar.',
-          'Nollställ',
+          'Avsluta passet utan att spara?',
+          'Dagens bockrutor och ändringar i passet förloras. Ditt upplägg och din sparade historik ligger kvar.',
+          'Avsluta utan att spara',
           function () {
             draftState = buildFreshDraft(historyList.length > 0);
             saveDraft();
             stopRestTimer();
             renderWorkoutPanel();
-            showToast('Dagens pass har nollställts.');
+            showToast('Passet avslutades utan att sparas.');
           }
         );
+      });
+
+      document.getElementById('btn-start-workout').addEventListener('click', function () {
+        if (ROUTINE.length === 0) return;
+        routineEditMode = false;
+        draftState = buildFreshDraft(true);
+        draftState.active = true;
+        draftState.sessionStartedAt = Date.now();
+        saveDraft();
+        startSessionClock();
+        renderWorkoutPanel();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        triggerHaptic(18);
       });
 
       /**
@@ -4706,7 +5108,8 @@
         if (e.target.id === 'custom-exercise-modal-overlay') closeCustomExerciseModal();
       });
 
-      document.getElementById('btn-open-exercise-bank').addEventListener('click', openExerciseBank);
+      document.getElementById('btn-open-exercise-bank').addEventListener('click', function () { openExerciseBank('routine'); });
+      document.getElementById('btn-session-add-exercise').addEventListener('click', function () { openExerciseBank('session'); });
       document.getElementById('exercise-bank-close-btn').addEventListener('click', closeExerciseBank);
       document.getElementById('exercise-bank-modal-overlay').addEventListener('click', function (e) {
         if (e.target.id === 'exercise-bank-modal-overlay') closeExerciseBank();
@@ -4762,9 +5165,6 @@
 
       document.getElementById('btn-edit-routine').addEventListener('click', function () {
         routineEditMode = !routineEditMode;
-        const button = document.getElementById('btn-edit-routine');
-        button.textContent = routineEditMode ? 'Klar' : 'Redigera';
-        button.setAttribute('aria-pressed', routineEditMode ? 'true' : 'false');
         renderWorkoutPanel();
       });
 
@@ -4960,6 +5360,24 @@
         });
       }, { once: true });
     }
+  </script>
+  <script>
+    (function () {
+      var KEY = 'op12_axel_drag_theme_v1';
+      var select = document.getElementById('theme-select');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      function apply(theme) {
+        if (theme === 'light') document.documentElement.setAttribute('data-theme', theme);
+        else document.documentElement.removeAttribute('data-theme');
+        meta.setAttribute('content', theme === 'light' ? '#f6f8f4' : '#000000');
+      }
+      var current = document.documentElement.getAttribute('data-theme') || 'dark';
+      select.value = current;
+      select.addEventListener('change', function () {
+        apply(select.value);
+        try { window.localStorage.setItem(KEY, select.value); } catch (e) { /* ignoreras */ }
+      });
+    })();
   </script>
 </body>
 </html>
