@@ -1563,6 +1563,8 @@
       .backup-preview-actions .merge) { color: #ffffff; }
 
     .theme-select { width: 100%; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .theme-toggle-chip { font-size: 1.1rem; line-height: 1; padding-left: 12px; padding-right: 12px; }
   </style>
 </head>
 <body>
@@ -1585,10 +1587,13 @@
           </div>
         </div>
 
-        <button id="wakelock-btn" type="button" class="wakelock-chip" aria-pressed="false">
-          <span class="wakelock-dot"></span>
-          <span>Skärm vaken</span>
-        </button>
+        <div class="header-actions">
+          <button id="theme-toggle-btn" type="button" class="wakelock-chip theme-toggle-chip" aria-label="Byt tema" title="Byt tema">◐</button>
+          <button id="wakelock-btn" type="button" class="wakelock-chip" aria-pressed="false">
+            <span class="wakelock-dot"></span>
+            <span>Skärm vaken</span>
+          </button>
+        </div>
       </div>
 
       <div class="progress-row">
@@ -5386,9 +5391,14 @@
       }
       var current = document.documentElement.getAttribute('data-theme') || 'dark';
       select.value = current;
-      select.addEventListener('change', function () {
-        apply(select.value);
-        try { window.localStorage.setItem(KEY, select.value); } catch (e) { /* ignoreras */ }
+      function save(theme) {
+        apply(theme);
+        select.value = theme;
+        try { window.localStorage.setItem(KEY, theme); } catch (e) { /* ignoreras */ }
+      }
+      select.addEventListener('change', function () { save(select.value); });
+      document.getElementById('theme-toggle-btn').addEventListener('click', function () {
+        save(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
       });
     })();
   </script>
