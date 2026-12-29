@@ -31,7 +31,7 @@ function loadBankHelpers() {
 }
 
 test('routine menu copy explains the copy action and uses mobile-friendly labels', function () {
-  assert.match(html, /Skapa pass/);
+  assert.match(html, /Skapa nytt pass/);
   assert.match(html, /Byt namn/);
   assert.match(html, /Kopiera<\/button>/);
   assert.match(html, /Originalet lämnas kvar/);
