@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: Antagon sync API
+  version: 1.0.0
+  description: Framtida kontrakt för offline-first sync. Klienten använder idag bara lokal lagring (se data-repo.js).
+servers:
+  - url: /v1
+paths:
+  /sync/pull:
+    get:
+      summary: Hämta ändringar sedan given tidpunkt
+      parameters:
+        - { name: since, in: query, required: true, schema: { type: integer, description: "updatedAt (ms) från senaste pull" } }
+      responses:
+        '200':
+          description: Ändrade och borttagna poster
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncBatch' }
+  /sync/push:
+    post:
+      summary: Skicka lokala ändringar (idempotent per id)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SyncBatch' }
+      responses:
+        '200': { description: Accepterade poster, serverTime returneras }
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  schemas:
+    Record:
+      type: object
+      required: [id, updatedAt]
+      properties:
+        id: { type: string, description: Klientgenererat id }
+        updatedAt: { type: integer }
+        deletedAt: { type: integer, nullable: true }
+    SyncBatch:
+      type: object
+      properties:
+        schemaVersion: { type: integer }
+        deviceId: { type: string }
+        serverTime: { type: integer }
+        history: { type: array, items: { $ref: '#/components/schemas/Record' } }
+        routines: { type: array, items: { $ref: '#/components/schemas/Record' } }
+        customExercises: { type: array, items: { $ref: '#/components/schemas/Record' } }

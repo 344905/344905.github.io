@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'axel-dragpass-shell-v13';
+const CACHE_NAME = 'axel-dragpass-shell-v17';
 const APP_ROOT = new URL('./', self.location.href).href;
 const APP_INDEX = new URL('./index.html', self.location.href).href;
 const APP_SHELL = [
@@ -8,13 +8,19 @@ const APP_SHELL = [
   APP_INDEX,
   new URL('./manifest.webmanifest', self.location.href).href,
   new URL('./icon.svg', self.location.href).href,
+  new URL('./icon-192.png', self.location.href).href,
+  new URL('./icon-512.png', self.location.href).href,
+  new URL('./apple-touch-icon.png', self.location.href).href,
   new URL('./storage-write-queue.js', self.location.href).href,
   new URL('./backup-import-plan.js', self.location.href).href,
   new URL('./session-plan.js', self.location.href).href,
   new URL('./timed-set.js', self.location.href).href,
   new URL('./history-csv.js', self.location.href).href,
   new URL('./analytics.js', self.location.href).href,
-  new URL('./charts.js', self.location.href).href
+  new URL('./charts.js', self.location.href).href,
+  new URL('./data-repo.js', self.location.href).href,
+  new URL('./styles.css', self.location.href).href,
+  new URL('./app.js', self.location.href).href
 ];
 
 self.addEventListener('install', (event) => {

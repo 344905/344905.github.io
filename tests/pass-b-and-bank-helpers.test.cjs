@@ -6,7 +6,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { createBackupImportPlan } = require('../backup-import-plan.js');
 
-const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+const root = require('node:path').join(__dirname, '..');
+const html = ['index.html', 'styles.css', 'app.js']
+  .map((name) => fs.readFileSync(require('node:path').join(root, name), 'utf8'))
+  .join('\n');
 
 function loadPassBRemap() {
   const start = html.indexOf('const PASS_B_ID_MAP');
