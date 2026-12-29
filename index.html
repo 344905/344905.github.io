@@ -1693,7 +1693,7 @@
           <details class="manage-details">
             <summary>Hantera upplägg</summary>
             <div class="routine-actions">
-              <button id="routine-new-btn" type="button" class="routine-action-btn" title="Skapa ett nytt träningsupplägg">Nytt upplägg</button>
+              <button id="routine-new-btn" type="button" class="routine-action-btn" title="Skapa ett nytt pass">Skapa pass</button>
               <button id="routine-rename-btn" type="button" class="routine-action-btn" title="Byt namn på valt träningsupplägg">Byt namn</button>
               <button id="routine-duplicate-btn" type="button" class="routine-action-btn" title="Skapa en kopia av valt träningsupplägg">Kopiera</button>
               <button id="routine-delete-btn" type="button" class="routine-action-btn danger" title="Ta bort valt träningsupplägg">Ta bort</button>
@@ -1827,7 +1827,7 @@
     <!-- Namn på träningsupplägg -->
     <div id="routine-name-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="routine-name-heading" tabindex="-1">
       <div class="modal-box">
-        <h3 id="routine-name-heading" tabindex="-1">Nytt träningsupplägg</h3>
+        <h3 id="routine-name-heading" tabindex="-1">Skapa pass</h3>
         <form id="routine-name-form" class="custom-modal-form">
           <div class="custom-field">
             <label for="routine-name-input">Namn</label>
@@ -3190,7 +3190,7 @@
         document.getElementById('routine-name-heading').textContent =
           mode === 'rename' ? 'Byt namn på upplägg' :
           mode === 'duplicate' ? 'Kopiera träningsupplägg' :
-          'Skapa nytt träningsupplägg';
+          'Skapa pass';
         document.getElementById('routine-name-input').value =
           mode === 'rename' && routine ? routine.name :
           mode === 'duplicate' && routine ? (routine.name + ' – kopia').slice(0, 60) :
@@ -3204,7 +3204,7 @@
         document.getElementById('routine-name-submit-btn').textContent =
           mode === 'rename' ? 'Spara nytt namn' :
           mode === 'duplicate' ? 'Skapa kopia' :
-          'Skapa upplägg';
+          'Skapa pass';
         openManagedModal(
           document.getElementById('routine-name-modal-overlay'),
           document.getElementById('routine-name-input')
@@ -5881,7 +5881,7 @@
         showToast(
           routineNameMode === 'rename' ? 'Namn uppdaterat.' :
           routineNameMode === 'duplicate' ? 'Kopia skapad.' :
-          'Nytt träningsupplägg skapat.'
+          'Passet skapat.'
         );
       });
 
